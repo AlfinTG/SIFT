@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security — SIFT</title>
+  <meta name="description" content="How SIFT protects accounts, API keys and usage data: salted password hashes, secure session cookies, hashed keys, rate limits and an admin token.">
+  <meta name="theme-color" content="#050b09">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050b09'/%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='none' stroke='%231f6046'/%3E%3Cpath d='M9 11h14l-5 5H9zm3 7h9l-5 5h-9z' fill='%237df2a6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/common.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SIFT home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#7df2a6"/><path d="M8 14h10l-6 6H6z" fill="#7df2a6" opacity=".62"/></svg></span>
+        <span><span class="brand-name">SIFT</span><span class="brand-tag">Sift the scam before you pay</span></span>
+      </a>
+      <nav class="nav-desktop" aria-label="Main navigation">
+        <a href="/#check">Check</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/for-banks">For banks</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/privacy">Trust &amp; privacy</a>
+        <a href="/faq">FAQ</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-secondary btn-sm" href="/account">Account</a>
+        <a class="btn btn-primary btn-sm" href="/#check">Sift a message</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="/#check">Check a message</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/for-banks">For banks</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/privacy">Trust &amp; privacy</a>
+      <a href="/security">Security</a>
+      <a href="/faq">FAQ</a>
+      <a href="/terms">Terms</a>
+      <a href="/contact">Contact</a>
+      <a href="/account">Account</a>
+      <a class="btn btn-primary" href="/#check">Sift a message</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow"><span class="dot"></span> Security // how SIFT is built</span>
+        <h1>Security you can check, in plain words.</h1>
+        <p>SIFT is a small product with a simple security model. We keep secrets out of the database, keep checked messages out of storage, and give you a fast way to cut off a leaked key. Here is what we do — and what we do not claim.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 12px;">
+      <div class="container narrow prose">
+        <div class="grid-2">
+          <div class="card-block">
+            <h3>Accounts and passwords</h3>
+            <ul>
+              <li>Passwords are hashed with scrypt and a random salt per account. We never store the plain password.</li>
+              <li>Session tokens are random. Only a SHA-256 hash of each session token is stored, with an expiry date.</li>
+              <li>Session cookies are <code>HttpOnly</code> and <code>SameSite=Lax</code>, and <code>Secure</code> on HTTPS. Signing out deletes the session on the server.</li>
+              <li>State-changing account requests reject a mismatched browser origin.</li>
+            </ul>
+          </div>
+          <div class="card-block">
+            <h3>API keys</h3>
+            <ul>
+              <li>Keys are random, shown once, and stored only as a SHA-256 hash with a short prefix for identification.</li>
+              <li>You can rotate or revoke any key from your <a href="/account">account page</a>. Rotation stops the old key immediately.</li>
+              <li>Revoked keys are rejected with HTTP 401.</li>
+              <li>Per-key minute limits and per-account daily limits are enforced by the API, not just shown in the UI.</li>
+            </ul>
+          </div>
+          <div class="card-block">
+            <h3>Your messages</h3>
+            <ul>
+              <li>Checked messages and links are processed in memory to build the result. They are not written to the database or application logs.</li>
+              <li>History and feedback buttons stay in your browser. The feedback tap is also counted on the server with only the rating, risk level and mode — never the message text.</li>
+              <li>Links are parsed by structure only. SIFT never opens a link, follows redirects or runs live reputation checks.</li>
+              <li>Screenshots are read by Tesseract OCR inside your browser. The image is not uploaded.</li>
+            </ul>
+          </div>
+          <div class="card-block">
+            <h3>Admin and operations</h3>
+            <ul>
+              <li>The internal ops console sits at a configurable path and needs the <code>ADMIN_TOKEN</code> secret. If the token is not set, the console is disabled.</li>
+              <li>The token is checked in constant time and kept in an <code>HttpOnly</code> cookie after sign-in.</li>
+              <li>Passwords, API keys, session tokens and the admin token are never written to app logs.</li>
+              <li>Total accounts are small and the code is open on <a href="https://github.com/AlfinTG/SIFT" target="_blank" rel="noopener noreferrer">GitHub</a>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Rotating a leaked key:</strong> sign in, open your <a href="/account">account page</a>, press <strong>Rotate</strong> on the key and copy the new one. Press <strong>Revoke</strong> instead if the key is no longer needed. The old key stops working right away.
+        </div>
+
+        <div class="card-block">
+          <h2>What we do not claim</h2>
+          <ul>
+            <li>SIFT is not certified under ISO 27001, SOC 2 or PCI DSS. It is an early-stage product, and we do not pretend otherwise.</li>
+            <li>SIFT does not store card numbers or process payments today. No paid checkout is connected.</li>
+            <li>The hosting provider may keep standard request logs such as IP address, time, path and status code for operations and security.</li>
+            <li>No system is perfectly secure. Use a strong, unique password and keep your keys private.</li>
+          </ul>
+        </div>
+
+        <div class="card-block">
+          <h2>Report a security issue</h2>
+          <p>Found a bug or a weakness? Email <a href="mailto:alfintomgeorge10747@gmail.com?subject=SIFT%20security%20report">alfintomgeorge10747@gmail.com</a> with the details and steps to reproduce. Please do not test against real user data or run disruptive traffic. We do not have a paid bug bounty; we will reply honestly and credit your report if you want. You can also read the technical notes in <a href="https://github.com/AlfinTG/SIFT/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">docs/SECURITY.md</a> and the <a href="/privacy">Privacy Policy</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="SIFT home">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#7df2a6"/><path d="M8 14h10l-6 6H6z" fill="#7df2a6" opacity=".62"/></svg></span>
+            <span><span class="brand-name">SIFT</span><span class="brand-tag">Sift the scam before you pay</span></span>
+          </a>
+          <p>A small, independent scam checker for UPI-era India. Plain answers, real evidence, and a clear line on what we cannot verify.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="/#check">Check a message</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/for-banks">For banks</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/privacy">Trust &amp; privacy</a>
+          <a href="/security">Security</a>
+          <a href="/terms">Terms</a>
+          <a href="/faq">FAQ</a>
+          <a href="/contact">Contact</a>
+          <a href="/account">Account</a>
+          <a href="https://github.com/AlfinTG/SIFT" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> SIFT · Built by Alfin Tom George · v1.0.0</span>
+        <span>Evidence, not a guarantee · Messages not stored</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

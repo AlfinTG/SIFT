@@ -6,3 +6,20 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sift-db
+          property: connectionString
+      - key: SIFT_COOKIE_SECURE
+        value: "1"
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: SIFT_ADMIN_PATH
+        sync: false
+
+databases:
+  - name: sift-db
+    plan: free
+    databaseName: sift
+    user: sift

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIFT ops console</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#050b09">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050b09'/%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='none' stroke='%231f6046'/%3E%3Cpath d='M9 11h14l-5 5H9zm3 7h9l-5 5h-9z' fill='%237df2a6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/account.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <main id="main">
+    <section class="page-hero">
+      <div class="container admin-shell">
+        <span class="eyebrow"><span class="dot"></span> Internal // ops console</span>
+        <h1>Accounts, keys and daily counts.</h1>
+        <p>Minimal internal view. Protected by the <code>ADMIN_TOKEN</code> environment variable. If no token is set, this page is not available.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 8px;">
+      <div class="container admin-shell">
+        <div id="admin-error" class="form-error" role="alert" hidden></div>
+
+        <div id="admin-login" class="panel admin-login" hidden>
+          <span class="kicker">Admin sign-in</span>
+          <h2 style="font-size: 1.6rem; margin-bottom: 8px;">Enter the admin token</h2>
+          <p class="muted-line" style="margin-bottom: 12px;">This is the <code>ADMIN_TOKEN</code> value from the server environment. It is never stored in the browser.</p>
+          <form id="admin-login-form" class="form-grid" novalidate>
+            <div class="form-field">
+              <label class="field-label" for="admin-token">Admin token</label>
+              <input id="admin-token" type="password" autocomplete="off" required placeholder="Paste admin token">
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Open console</button>
+          </form>
+        </div>
+
+        <div id="admin-view" hidden>
+          <div class="panel side-card">
+            <div class="section-head" style="margin-bottom: 8px;">
+              <div>
+                <span class="kicker">Overview</span>
+                <h2 style="font-size: 1.6rem;">Right now</h2>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="admin-logout" type="button">Sign out</button>
+            </div>
+            <div class="stat-grid" id="admin-totals"></div>
+            <p class="muted-line" id="admin-feedback" style="margin-top: 10px;"></p>
+          </div>
+
+          <div class="panel side-card section-tight">
+            <span class="kicker">Accounts</span>
+            <h3>Registered accounts</h3>
+            <div class="table-wrap" style="margin-top: 10px;">
+              <table class="admin-table">
+                <thead><tr><th>Account</th><th>Company</th><th>Plan</th><th>Keys</th><th>Active</th><th>Joined</th></tr></thead>
+                <tbody id="admin-accounts"></tbody>
+              </table>
+            </div>
+            <p class="muted-line" id="admin-accounts-empty" hidden style="margin-top: 10px;">No accounts yet.</p>
+          </div>
+
+          <div class="grid-2 section-tight">
+            <div class="panel side-card">
+              <span class="kicker">Daily usage</span>
+              <h3>Checks by day (UTC)</h3>
+              <div class="table-wrap" style="margin-top: 10px;">
+                <table class="admin-table" style="min-width: 240px;">
+                  <thead><tr><th>Day</th><th>Checks</th></tr></thead>
+                  <tbody id="admin-daily"></tbody>
+                </table>
+              </div>
+              <p class="muted-line" id="admin-daily-empty" hidden style="margin-top: 10px;">No key checks recorded yet.</p>
+            </div>
+            <div class="panel side-card">
+              <span class="kicker">Contact form</span>
+              <h3>Latest messages</h3>
+              <div id="admin-contacts" class="key-list"></div>
+              <p class="muted-line" id="admin-contacts-empty" hidden style="margin-top: 10px;">No contact messages yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="margin-top: 0; border-top: 0; padding-top: 0;">
+        <span>© <span id="year">2026</span> SIFT · Internal ops console</span>
+        <span>No message text is stored in this database</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

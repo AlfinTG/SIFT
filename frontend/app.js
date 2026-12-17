@@ -460,7 +460,7 @@
     const feedbackNote = document.createElement("span");
     feedbackNote.className = "feedback-note";
     feedbackNote.id = "feedback-note";
-    feedbackNote.textContent = "Saved on this device only.";
+    feedbackNote.textContent = "Saved on this device only. The tap is also counted, without your message.";
     feedbackGroup.append(feedbackNote);
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
@@ -518,17 +518,23 @@
     const note = document.querySelector("#feedback-note");
     if (note) {
       note.textContent = record && record.feedback
-        ? `Thanks. That stays on this device only (${record.feedback === "up" ? "helpful" : "not helpful"}).`
-        : "Saved on this device only.";
+        ? `Thanks. Saved here and counted without your message (${record.feedback === "up" ? "helpful" : "not helpful"}).`
+        : "Saved on this device only. The tap is also counted, without your message.";
     }
   }
 
   function saveFeedback(value) {
     const records = readHistory();
+    const record = records.find((item) => item.id === currentRecordId);
     const next = records.map((item) => (item.id === currentRecordId ? { ...item, feedback: value } : item));
     writeHistory(next);
     syncFeedbackButtons();
-    showToast("Thanks. Feedback stays on this device only.");
+    fetch("/api/feedback", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-SIFT-Request": "web" },
+      body: JSON.stringify({ helpful: value === "up", level: record?.level || "", mode: record?.mode || "message" }),
+    }).catch(() => {});
+    showToast("Thanks. Feedback saved here and counted without your message.");
   }
 
   // Screenshot flow: OCR runs in the browser, the image is never sent to SIFT.

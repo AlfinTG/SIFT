@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your account — SIFT</title>
+  <meta name="description" content="Sign in to SIFT to manage your team account, plan label, API keys and daily usage.">
+  <meta name="theme-color" content="#050b09">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050b09'/%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='none' stroke='%231f6046'/%3E%3Cpath d='M9 11h14l-5 5H9zm3 7h9l-5 5h-9z' fill='%237df2a6'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/account.css">
+  <script src="/common.js" defer></script>
+  <script src="/account.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SIFT home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#7df2a6"/><path d="M8 14h10l-6 6H6z" fill="#7df2a6" opacity=".62"/></svg></span>
+        <span><span class="brand-name">SIFT</span><span class="brand-tag">Sift the scam before you pay</span></span>
+      </a>
+      <nav class="nav-desktop" aria-label="Main navigation">
+        <a href="/#check">Check</a>
+        <a href="/how-it-works">How it works</a>
+        <a href="/for-banks">For banks</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/privacy">Trust &amp; privacy</a>
+        <a href="/faq">FAQ</a>
+        <a href="/contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-secondary btn-sm" href="/account">Account</a>
+        <a class="btn btn-primary btn-sm" href="/#check">Sift a message</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="/#check">Check a message</a>
+      <a href="/how-it-works">How it works</a>
+      <a href="/for-banks">For banks</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/privacy">Trust &amp; privacy</a>
+      <a href="/security">Security</a>
+      <a href="/faq">FAQ</a>
+      <a href="/terms">Terms</a>
+      <a href="/contact">Contact</a>
+      <a href="/account">Account</a>
+      <a class="btn btn-primary" href="/#check">Sift a message</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow"><span class="dot"></span> Accounts // for teams and support desks</span>
+        <h1>Your keys. Your usage. One calm place.</h1>
+        <p>Sign in to manage API keys, rotate or revoke them, and see today's checks. No card, no payment. Plan labels are for pilots right now.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 14px;">
+      <div class="container">
+        <div id="auth-view" class="auth-shell" hidden>
+          <div class="panel auth-card">
+            <div class="auth-tabs" role="tablist" aria-label="Sign in or create an account">
+              <button class="tab" id="tab-login" type="button" role="tab" aria-selected="true">Sign in</button>
+              <button class="tab" id="tab-signup" type="button" role="tab" aria-selected="false">Create account</button>
+            </div>
+            <div id="auth-error" class="form-error" role="alert" hidden></div>
+
+            <form id="login-form" class="form-grid" novalidate>
+              <div class="form-field">
+                <label class="field-label" for="login-email">Work email</label>
+                <input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="login-password">Password</label>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password">
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+              <p class="auth-switch">New to SIFT? <button class="link-btn" id="to-signup" type="button">Create an account</button></p>
+            </form>
+
+            <form id="signup-form" class="form-grid" novalidate hidden>
+              <div class="form-field">
+                <label class="field-label" for="signup-company">Company or team name</label>
+                <input id="signup-company" name="company_name" type="text" autocomplete="organization" maxlength="120" required placeholder="Your bank, fintech or team">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="signup-email">Work email</label>
+                <input id="signup-email" name="email" type="email" autocomplete="email" required placeholder="you@company.com">
+              </div>
+              <div class="form-field">
+                <label class="field-label" for="signup-password">Password</label>
+                <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required placeholder="At least 8 characters">
+                <small>We store only a salted hash. Pick something you do not use elsewhere.</small>
+              </div>
+              <button class="btn btn-primary btn-block" type="submit">Create account</button>
+              <p class="auth-switch">Already have an account? <button class="link-btn" id="to-login" type="button">Sign in</button></p>
+            </form>
+          </div>
+          <p class="muted-line" style="margin-top: 12px; text-align: center;">By creating an account you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
+        </div>
+
+        <div id="account-view" hidden>
+          <div class="panel account-head">
+            <div>
+              <span class="kicker">Signed in</span>
+              <h2 id="account-company" style="font-size: clamp(1.8rem, 4vw, 2.5rem);">Your account</h2>
+              <p class="muted-line" id="account-email"></p>
+              <div class="account-meta">
+                <span class="inline-tag" id="account-plan-tag">Free demo</span>
+                <span class="inline-tag" id="account-active-tag">0 active keys</span>
+              </div>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="logout-btn" type="button">Sign out</button>
+          </div>
+
+          <div id="account-status" class="form-success" role="status" aria-live="polite" hidden style="margin-top: 12px;"></div>
+
+          <div class="account-grid">
+            <div class="panel side-card">
+              <span class="kicker">Today's usage</span>
+              <h3>Checks on your account</h3>
+              <p>One daily limit covers all active keys on your account. It resets at midnight UTC.</p>
+              <div class="meter-wrap">
+                <div class="meter-top"><span><b id="usage-used">0</b> used today</span><span id="usage-limit">/ 100 checks</span></div>
+                <div class="usage-bar" role="progressbar" aria-label="Daily usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="usage-bar"><div class="usage-fill" id="usage-fill"></div></div>
+                <p class="muted-line" id="usage-note" style="margin-top: 8px;">Each key shows its own count below. The plan limit covers the whole account.</p>
+              </div>
+              <div class="key-secret panel" id="new-key-box" hidden style="margin-top: 16px; padding: 13px;">
+                <span class="kicker">Shown once // copy it now</span>
+                <div class="key-box" id="new-key-value"></div>
+                <div class="hero-actions" style="margin-top: 9px;">
+                  <button class="btn btn-primary btn-sm" id="copy-new-key" type="button">Copy key</button>
+                  <span class="feedback-note">SIFT stores only a hash. It cannot show this key again.</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel side-card">
+              <span class="kicker">Plan label</span>
+              <h3>Choose a pilot plan</h3>
+              <p>These are labels only. No payment is charged and no checkout is connected yet. The daily limit is real and enforced.</p>
+              <div class="plan-grid" id="plan-grid">
+                <button class="plan-option" type="button" data-plan="demo"><b>Free demo</b><span>100 checks/day · 60 requests/min</span></button>
+                <button class="plan-option" type="button" data-plan="starter"><b>Starter</b><span>2,000 checks/day · 60 requests/min</span></button>
+                <button class="plan-option" type="button" data-plan="growth"><b>Growth</b><span>20,000 checks/day · 60 requests/min</span></button>
+              </div>
+              <p class="muted-line" style="margin-top: 10px;">See <a href="/pricing">Pricing</a> for what each label includes. Payment is the next step, not live yet.</p>
+            </div>
+          </div>
+
+          <div class="panel side-card section-tight">
+            <div class="section-head" style="margin-bottom: 6px;">
+              <div>
+                <span class="kicker">API keys</span>
+                <h3>Create, rotate or revoke a key</h3>
+                <p>Keys work with <code>POST /api/v1/analyze</code> and <code>POST /api/v1/batch</code>. You can keep up to 10 active keys.</p>
+              </div>
+            </div>
+            <form id="create-key-form" class="actions-row" style="margin-top: 10px; padding-top: 0; border-top: 0;" novalidate>
+              <div style="flex: 1 1 220px; min-width: 0;">
+                <label class="field-label" for="key-label">Key label</label>
+                <input id="key-label" type="text" maxlength="60" placeholder="support-desk-triage" autocomplete="off">
+              </div>
+              <button class="btn btn-primary btn-sm" type="submit" style="align-self: flex-end;">Create a key</button>
+            </form>
+            <div id="account-keys" class="key-list"></div>
+            <div id="keys-empty" class="empty-state" style="margin-top: 12px;" hidden>No keys yet. Make one above and copy it right away.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="SIFT home">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#7df2a6"/><path d="M8 14h10l-6 6H6z" fill="#7df2a6" opacity=".62"/></svg></span>
+            <span><span class="brand-name">SIFT</span><span class="brand-tag">Sift the scam before you pay</span></span>
+          </a>
+          <p>A small, independent scam checker for UPI-era India. Plain answers, real evidence, and a clear line on what we cannot verify.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="/#check">Check a message</a>
+          <a href="/how-it-works">How it works</a>
+          <a href="/for-banks">For banks</a>
+          <a href="/pricing">Pricing</a>
+          <a href="/privacy">Trust &amp; privacy</a>
+          <a href="/security">Security</a>
+          <a href="/terms">Terms</a>
+          <a href="/faq">FAQ</a>
+          <a href="/contact">Contact</a>
+          <a href="/account">Account</a>
+          <a href="https://github.com/AlfinTG/SIFT" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> SIFT · Built by Alfin Tom George · v1.0.0</span>
+        <span>Evidence, not a guarantee · Messages not stored</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

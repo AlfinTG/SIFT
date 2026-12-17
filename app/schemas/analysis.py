@@ -126,5 +126,7 @@ class KeyIssueResponse(BaseModel):
     label: str
     created_at: str
     plan: str = "demo"
+    plan_label: str = "Free demo"
+    daily_limit_checks: int = 100
     limit_per_minute: int
     note: str = "Copy this key now. SIFT stores only a hash of it and cannot show it again."
