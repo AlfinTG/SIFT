@@ -74,7 +74,7 @@
       <div class="flex items-center gap-3">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAEFE9] border border-[#DDD7C5] text-xs text-[#174C38] font-medium">
           <span class="w-1.5 h-1.5 rounded-full bg-[#174C38]"></span>
-          Zero-Transmission Local Sandbox
+          Private check · messages not saved
         </span>
         <button id="resetHeaderBtn" type="button" class="text-xs text-[#404944] hover:text-[#003523] px-3 py-1.5 rounded-lg border border-transparent hover:border-[#DDD7C5] hover:bg-[#EAEFE9] transition-all font-medium flex items-center gap-1" title="Start new check">
           <span class="material-symbols-outlined text-[15px]">refresh</span>
@@ -90,9 +90,9 @@
     <!-- Hero Section -->
     <section class="text-center max-w-3xl mx-auto mb-8 sm:mb-10">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAEFE9] border border-[#DDD7C5] text-xs font-mono text-[#174C38] uppercase tracking-wider mb-3">
-        <span>Verified Local Analysis</span>
+        <span>Evidence-first analysis</span>
         <span>•</span>
-        <span>Zero Content Retention</span>
+        <span>Messages not stored</span>
       </div>
       <h1 class="font-headline text-3xl sm:text-4xl md:text-5xl text-[#003523] font-normal tracking-tight leading-[1.15] mb-3">
         Don't just read it. <span class="italic font-semibold text-[#174C38]">Sift through it.</span>
@@ -150,7 +150,7 @@
       <!-- Live Telemetry & Guidance Indicator -->
       <div class="mt-2 flex items-center justify-between text-xs font-mono text-[#707973] px-1">
         <span id="charCountDisplay">0 / 10,000 characters</span>
-        <span class="hidden sm:inline">Local Structural Inspection Active</span>
+        <span class="hidden sm:inline">Link structure check active</span>
       </div>
 
       <!-- Progressive Incident Disclosure: "Has anything already happened?" -->
@@ -179,7 +179,7 @@
       <div class="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-3 border-t border-[#EAEFE9]">
         <div class="text-xs text-[#707973] flex items-center gap-1.5">
           <span class="material-symbols-outlined text-[16px] text-[#174C38]">shield</span>
-          <span>Suspicious links are analyzed structurally and never opened or visited.</span>
+          <span>Suspicious links are checked by structure only and are never opened or visited.</span>
         </div>
 
         <button id="analyze" type="button" class="px-8 py-3.5 rounded-xl bg-[#003523] hover:bg-[#174C38] active:scale-[0.99] text-white font-semibold text-base shadow-sm transition-all flex items-center justify-center gap-2 group">
@@ -361,6 +361,11 @@
 
     </section>
 
+    <!-- Model Evaluation Note (measured on the committed held-out evaluation) -->
+    <section class="mt-8 bg-[#FAF8F2] rounded-xl px-4 py-3 border border-[#DDD7C5] text-[11px] sm:text-xs text-[#404944] leading-relaxed">
+      <span class="font-semibold text-[#003523]">Text model accuracy:</span> 99.28% on the held-out <span class="font-semibold">public SMS spam test set</span> (UCI SMS Spam Collection, 1,115 messages; spam precision 98.62%, spam recall 95.97%). The model was trained on public English SMS spam data. Real Indian scam messages may differ.
+    </section>
+
     <!-- Privacy Assurance Banner -->
     <section class="mt-12 bg-white rounded-2xl p-6 border border-[#DDD7C5] shadow-xs">
       <div class="flex items-start gap-4">
@@ -370,7 +375,7 @@
         <div class="flex flex-col gap-1">
           <h3 class="font-headline text-lg text-[#003523] font-semibold">How SIFT Protects Your Privacy</h3>
           <p class="text-xs sm:text-sm text-[#404944] leading-relaxed">
-            SIFT analyzes content in a local sandbox session without saving your messages to an external database. When inspecting web links, SIFT performs structural parsing only; it never connects to, fetches, or follows destination websites.
+            SIFT checks your message for this request and does not save it. When inspecting web links, SIFT reads only the link structure. It never opens, fetches, or follows the website.
           </p>
         </div>
       </div>
@@ -387,7 +392,7 @@
         <span>"Don't just read it. Sift through it."</span>
       </div>
       <div class="font-mono text-[11px] text-[#707973]">
-        Local Heuristics Engine • Zero-Knowledge Architecture
+        Explainable rules engine • No message storage
       </div>
     </div>
   </footer>

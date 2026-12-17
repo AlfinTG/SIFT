@@ -36,7 +36,7 @@ def _validated_prediction(prediction: Prediction) -> MLInferenceResult:
         score=prediction.score,
         score_name=prediction.score_name or MODEL_SCORE_NAME,
         model_version=MODEL_ARTIFACT_PATH.name,
-        limitation="This is an uncalibrated local model score, not a probability or proof that a message is fraudulent.",
+        limitation="The local text model ran on this message. Its score is an uncalibrated model score, not a probability or proof that a message is fraudulent. It is supporting evidence only and never overrides explicit rule findings.",
     )
 
 

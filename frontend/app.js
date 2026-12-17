@@ -197,7 +197,7 @@
     badge.append(icon, badgeLabel);
     badgeWrapper.append(badge);
 
-    const safeAuditNote = createEl("span", "text-xs text-[#404944] font-medium font-mono", "Local Sandbox Verified");
+    const safeAuditNote = createEl("span", "text-xs text-[#404944] font-medium font-mono", "Analysis complete · not stored");
     headerRow.append(badgeWrapper, safeAuditNote);
 
     // One-sentence summary explanation
@@ -208,7 +208,7 @@
     if (data.assessment.uncertain) {
       const cautionText = createEl("p", "text-xs text-[#546500] font-medium flex items-center gap-1 mt-1");
       const cautionIcon = createEl("span", "material-symbols-outlined text-[15px]", "info");
-      const cautionMsg = createEl("span", "", "Important Notice: SIFT flags patterns based on local rules. A clear result never guarantees that a message or link is completely safe. Always independently verify.");
+      const cautionMsg = createEl("span", "", "Important Notice: SIFT flags patterns based on fixed rules. A clear result never guarantees that a message or link is completely safe. Always independently verify.");
       cautionText.append(cautionIcon, cautionMsg);
       summaryRow.append(cautionText);
     }
@@ -303,9 +303,11 @@
       engineStatusTag.textContent = isAvailable ? "ML ACTIVE" : "RULES-ONLY FALLBACK";
     }
     if (engineLimitationText) {
-      let desc = data.model?.limitation || "The local rule engine evaluated this content without remote ML model dependencies.";
+      let desc = data.model?.limitation || "The rule engine evaluated this content with no external model calls.";
       if (data.model && (data.model.status === "available" || data.model.available)) {
-        desc += " The score is an indicative heuristic signal, not a probability or proof of scam activity.";
+        const pred = data.model.prediction || "unknown";
+        const score = typeof data.model.score === "number" ? data.model.score.toFixed(2) : "n/a";
+        desc += ` Local model prediction: ${pred} (uncalibrated score ${score}). The score is an indicative heuristic signal, not a probability or proof of scam activity.`;
       }
       engineLimitationText.textContent = desc;
     }
@@ -403,7 +405,7 @@
 
     // UI Loading state
     if (analyzeButton) analyzeButton.disabled = true;
-    if (analyzeBtnText) analyzeBtnText.textContent = "Analyzing Locally...";
+    if (analyzeBtnText) analyzeBtnText.textContent = "Analyzing...";
     if (loadingIndicator) loadingIndicator.classList.remove("hidden");
 
     try {

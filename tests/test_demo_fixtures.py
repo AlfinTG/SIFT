@@ -23,8 +23,20 @@ def test_demo_scenario_matches_documented_expectations(scenario: dict[str, objec
     signals = body["signals"]
     assert body["assessment"]["level"] in scenario["expected_risk_levels"]
     assert {signal["signal_id"] for signal in signals} >= set(scenario["expected_signal_ids"])
-    assert {signal["source"] for signal in signals} == set(scenario["expected_evidence_categories"])
+    expected_sources = set(scenario["expected_evidence_categories"])
+    sources = {signal["source"] for signal in signals}
+    assert expected_sources <= sources
+    assert sources - expected_sources <= {"ml"}
+    if "ml" in sources:
+        ml_signal = next(signal for signal in signals if signal["source"] == "ml")
+        assert ml_signal["severity"] == "medium"
+        assert body["model"]["prediction"] == "SCAM"
     assert body["assessment"]["uncertain"] is True
-    assert body["model"]["status"] == "unavailable"
+    assert body["model"]["status"] in {"available", "unavailable"}
     assert body["model"]["label"] is None
-    assert body["model"]["score"] is None
+    if body["model"]["available"]:
+        assert body["model"]["prediction"] in {"SCAM", "LEGITIMATE"}
+        assert body["model"]["score"] is not None
+    else:
+        assert body["model"]["prediction"] is None
+        assert body["model"]["score"] is None

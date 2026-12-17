@@ -18,7 +18,13 @@ def test_fake_internship_fee_has_visible_evidence() -> None:
     body = response.json()
     assert body["assessment"]["level"] == "high"
     assert any(signal["signal_id"] == "upfront_job_fee" for signal in body["signals"])
-    assert body["model"]["status"] == "unavailable"
+    assert body["model"]["status"] in {"available", "unavailable"}
+    if body["model"]["available"]:
+        assert body["model"]["prediction"] in {"SCAM", "LEGITIMATE"}
+        assert 0 <= body["model"]["score"] <= 1
+    else:
+        assert body["model"]["prediction"] is None
+        assert body["model"]["score"] is None
 
 
 def test_response_contract_contains_frontend_rendering_fields() -> None:
@@ -124,7 +130,12 @@ def test_demo_edge_cases_remain_cautious_and_local() -> None:
         body = response.json()
         assert body["assessment"]["level"] == expected_level
         assert body["assessment"]["uncertain"] is True
-        assert body["model"]["available"] is False
+        if body["model"]["available"]:
+            assert body["model"]["prediction"] in {"SCAM", "LEGITIMATE"}
+            assert 0 <= body["model"]["score"] <= 1
+        else:
+            assert body["model"]["prediction"] is None
+            assert body["model"]["score"] is None
 
 
 def test_multiple_links_are_inspected_without_network_access() -> None:

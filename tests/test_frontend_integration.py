@@ -30,7 +30,7 @@ def test_frontend_integration():
     d1 = resp_scan1.json()
     assert d1['assessment']['level'] == 'high'
     assert d1['assessment']['uncertain'] is True
-    assert d1['model']['status'] == 'unavailable'
+    assert d1['model']['status'] in {'available', 'unavailable'}
     assert len(d1['signals']) >= 1
     assert any(s['signal_id'] == 'upfront_job_fee' for s in d1['signals'])
 

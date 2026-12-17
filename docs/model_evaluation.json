@@ -1,0 +1,76 @@
+{
+  "dataset": {
+    "name": "UCI SMS Spam Collection v.1",
+    "source_url": "https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip",
+    "repository_page": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+    "citation": "Almeida, T.A., Gomez Hidalgo, J.M., Yamakami, A. (2011). Contributions to the Study of SMS Spam Filtering: New Collection and Results. ACM DOCENG'11.",
+    "total_rows": 5574,
+    "class_distribution": {
+      "LEGITIMATE": 4827,
+      "SCAM": 747
+    }
+  },
+  "split": {
+    "method": "stratified random 80/20 train/test split (sklearn train_test_split, shuffled)",
+    "random_state": 42,
+    "train_rows": 4459,
+    "test_rows": 1115,
+    "train_class_distribution": {
+      "LEGITIMATE": 3861,
+      "SCAM": 598
+    },
+    "test_class_distribution": {
+      "LEGITIMATE": 966,
+      "SCAM": 149
+    }
+  },
+  "model": {
+    "description": "TF-IDF (word 1-2 grams + character 3-5 grams) with Logistic Regression (class_weight=balanced)",
+    "artifact": "ml/artifacts/message_classifier.joblib"
+  },
+  "test_metrics": {
+    "accuracy": 0.9928,
+    "SCAM": {
+      "precision": 0.9862,
+      "recall": 0.9597,
+      "f1": 0.9728,
+      "support": 149
+    },
+    "LEGITIMATE": {
+      "precision": 0.9938,
+      "recall": 0.9979,
+      "f1": 0.9959,
+      "support": 966
+    },
+    "confusion_matrix": {
+      "labels": [
+        "LEGITIMATE",
+        "SCAM"
+      ],
+      "rows_actual_columns_predicted": [
+        [
+          964,
+          2
+        ],
+        [
+          6,
+          143
+        ]
+      ],
+      "true_negative": 964,
+      "false_positive": 2,
+      "false_negative": 6,
+      "true_positive": 143
+    },
+    "false_positive_count": 2,
+    "false_negative_count": 6
+  },
+  "limitations": [
+    "The model was trained and tested on public English SMS spam data (UCI SMS Spam Collection, collected mainly in the UK/Singapore and published in 2011).",
+    "Real Indian scam messages (UPI refunds, fake internships, KYC and OTP phishing, Hinglish or regional-language text) may differ and may look different, so accuracy on them is not measured here.",
+    "This is a random row split on one public dataset, not an independent live-traffic benchmark. Messages from the same bulk campaigns may appear in both splits.",
+    "Model scores are not calibrated probabilities. A model prediction is supporting evidence only and never overrides explicit rule findings.",
+    "The classifier covers SMS-style English text only. It does not verify senders, links, or whether a claimed event is real."
+  ],
+  "generated_at": "2026-12-17T12:15:38.133012+00:00"
+}

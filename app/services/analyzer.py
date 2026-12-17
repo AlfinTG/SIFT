@@ -8,7 +8,7 @@ from app.services.url_inspector import extract_urls, inspect_url
 
 
 LIMITATIONS = [
-    "A local ML signal is used only when its trained artifact is available. Model scores are not calibrated fraud probabilities.",
+    "The local text model was trained on public SMS spam data (UCI SMS Spam Collection). It adds supporting evidence only, never overrides explicit rule findings, and its score is not a calibrated fraud probability.",
     "SIFT has not verified the sender's identity, domain ownership, website reputation, page contents, or whether a claimed event is real.",
     "URL inspection is local structural parsing only. SIFT does not open URLs, follow redirects, perform DNS lookups, or use live reputation checks.",
     "A low-indicator result does not mean a message or website is safe or verified.",
