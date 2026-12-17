@@ -1,0 +1,41 @@
+name: Import SIFT UI redesign
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-sift-ui.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download update tarball
+        run: |
+          set -euo pipefail
+          landing="https://tmpfiles.org/wmAhGltBfGvb/sift_ui.tar.gz"
+          html=$(curl -fsSL -A "Mozilla/5.0" "$landing")
+          url=$(printf '%s' "$html" | grep -oE 'https://tmpfiles\.org/dl/[^"]+/wmAhGltBfGvb/sift_ui\.tar\.gz' | head -1)
+          echo "Download URL: $url"
+          test -n "$url"
+          curl -fsSL -A "Mozilla/5.0" -e "$landing" "$url" -o /tmp/sift-ui.tar.gz
+          echo "9f68108e2aa1ced0ba02f45ab895e3e03a505ca3ee484302b03bab577551cbf1  /tmp/sift-ui.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/sift-ui.tar.gz -C .
+      - name: Commit UI changes and remove import workflow
+        run: |
+          set -euo pipefail
+          git config user.name "AlfinTG"
+          git config user.email "alfintomgeorge10747@gmail.com"
+          git rm .github/workflows/import-sift-ui.yml
+          git add -A
+          git status --short
+          git commit -m "Redesign SIFT UI: dark cyber look, human voice, new screenshots"
+          git push origin HEAD:main
