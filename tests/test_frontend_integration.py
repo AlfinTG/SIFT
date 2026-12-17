@@ -13,13 +13,14 @@ def test_frontend_integration():
     resp_root = client.get('/')
     assert resp_root.status_code == 200
     assert 'SIFT' in resp_root.text
-    assert 'id="message"' in resp_root.text
-    assert 'id="url"' in resp_root.text
+    assert 'id="message-input"' in resp_root.text
+    assert 'id="link-input"' in resp_root.text
     assert 'id="results"' in resp_root.text
 
     # 3. Static CSS / JS
     assert client.get('/styles.css').status_code == 200
     assert client.get('/app.js').status_code == 200
+    assert client.get('/common.js').status_code == 200
 
     # 4. Scan fake internship scenario
     resp_scan1 = client.post('/api/analyze', json={

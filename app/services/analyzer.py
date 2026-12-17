@@ -1,4 +1,4 @@
-"""Orchestration and documented evidence-fusion rules for the local MVP."""
+"""Orchestration and documented evidence-fusion rules for SIFT."""
 
 from app.schemas.analysis import AnalyzeRequest, AnalyzeResponse, Assessment, EvidenceSignal, ModelStatus
 from app.services.classifier import MLInferenceResult, run_ml_inference
@@ -15,22 +15,33 @@ LIMITATIONS = [
 ]
 
 
-def _assessment(signals: list[EvidenceSignal]) -> Assessment:
-    """Fuse deterministic evidence without converting it into a fraud probability.
+def _confidence_basis(severities: set[str], signals: list[EvidenceSignal]) -> tuple[str, str]:
+    sources = sorted({signal.source for signal in signals})
+    source_text = ", ".join(sources) if sources else "no engine"
+    if "critical" in severities:
+        return "high", f"High-concern evidence: {len(signals)} signal(s) from {source_text}, including an explicit critical rule. This is an evidence-strength label, not a probability."
+    if "high" in severities:
+        return "high", f"Strong evidence: {len(signals)} signal(s) from {source_text}, including at least one high-severity rule. This is an evidence-strength label, not a probability."
+    if "medium" in severities:
+        return "medium", f"Moderate evidence: {len(signals)} signal(s) from {source_text}. Verify independently before you act."
+    if signals:
+        return "low", f"Low-strength evidence: {len(signals)} minor signal(s) from {source_text}."
+    return "low", "No strong warning signs were found by the available checks. This is not proof of safety."
 
-    The highest observed severity determines the initial label. A critical explicit
-    credential/payment signal outweighs all lower findings; model output is absent
-    in this foundation, so every result remains explicitly uncertain.
-    """
+
+def _assessment(signals: list[EvidenceSignal]) -> Assessment:
+    """Fuse deterministic evidence without converting it into a fraud probability."""
 
     severities = {signal.severity for signal in signals}
+    sources = sorted({signal.source for signal in signals})
+    confidence, basis = _confidence_basis(severities, signals)
     if "critical" in severities:
-        return Assessment(level="critical", summary="A critical warning sign was detected. Do not act on the request until you verify it independently.", uncertain=True, contributing_sources=sorted({signal.source for signal in signals}))
+        return Assessment(level="critical", summary="A critical warning sign was detected. Do not act on the request until you verify it independently.", uncertain=True, confidence=confidence, confidence_basis=basis, contributing_sources=sources)
     if "high" in severities:
-        return Assessment(level="high", summary="Several warning signs or a high-concern indicator were detected.", uncertain=True, contributing_sources=sorted({signal.source for signal in signals}))
+        return Assessment(level="high", summary="Several warning signs or a high-concern indicator were detected.", uncertain=True, confidence=confidence, confidence_basis=basis, contributing_sources=sources)
     if "medium" in severities:
-        return Assessment(level="moderate", summary="Some structural, contextual, or model indicators deserve careful review.", uncertain=True, contributing_sources=sorted({signal.source for signal in signals}))
-    return Assessment(level="low_indicators", summary="Few or no strong indicators were detected by the available local checks. This does not verify safety.", uncertain=True, contributing_sources=sorted({signal.source for signal in signals}))
+        return Assessment(level="moderate", summary="Some structural, contextual, or model indicators deserve careful review.", uncertain=True, confidence=confidence, confidence_basis=basis, contributing_sources=sources)
+    return Assessment(level="low_indicators", summary="Few or no strong indicators were detected by the available local checks. This does not verify safety.", uncertain=True, confidence=confidence, confidence_basis=basis, contributing_sources=sources)
 
 
 def _model_status(result: MLInferenceResult) -> ModelStatus:

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — SIFT</title>
+  <meta name="description" content="Answers about SIFT: privacy, accuracy, Indian scam coverage, links, reporting fraud, the API and self-hosting.">
+  <meta name="theme-color" content="#0b3b2e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b3b2e'/%3E%3Cpath d='M9 11h14l-5 5H9zm3 7h9l-5 5h-9z' fill='%23d8f36a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/common.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SIFT home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#d8f36a"/><path d="M8 14h10l-6 6H6z" fill="#d8f36a" opacity=".78"/></svg></span>
+        <span><span class="brand-name">SIFT</span><span class="brand-tag">Scam check for UPI-era India</span></span>
+      </a>
+      <nav class="nav-desktop" aria-label="Main navigation">
+        <a href="/#check">Check</a><a href="/how-it-works">How it works</a><a href="/for-banks">For banks</a><a href="/privacy">Trust &amp; privacy</a><a href="/faq" class="active">FAQ</a><a href="/contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-primary btn-sm" href="/#check">Check a message</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="/#check">Check a message</a><a href="/how-it-works">How it works</a><a href="/for-banks">For banks</a><a href="/privacy">Trust &amp; privacy</a><a href="/faq">FAQ</a><a href="/contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow"><span class="dot"></span> FAQ</span>
+        <h1>Questions people ask before they trust a scam checker.</h1>
+        <p>Short, honest answers. If something is not covered, <a href="/contact">write to us</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 14px;">
+      <div class="container narrow prose" style="gap: 10px;">
+        <details class="faq-item" open>
+          <summary>Is SIFT free to use?</summary>
+          <div class="faq-body">Yes. The public single-message check is free and rate-limited. The partner API demo keys are also free for evaluation. There is no paid plan or service-level agreement yet.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Does SIFT store my message?</summary>
+          <div class="faq-body">No. On the hosted site your message is sent to our server for the check and is not saved by the app. Recent checks and feedback live only in your browser's localStorage and can be cleared. Links are never opened. See <a href="/privacy">Trust &amp; privacy</a>.</div>
+        </details>
+        <details class="faq-item">
+          <summary>What does the 99.28% accuracy number mean?</summary>
+          <div class="faq-body">We trained a TF-IDF + Logistic Regression classifier on the public UCI SMS Spam Collection (5,574 labeled English SMS) and tested it on a held-out 1,115-message split. It scored 99.28% accuracy, with spam precision 98.62% and spam recall 95.97%. That number is measured on the public SMS spam test set only. Real Indian scam messages may differ, and the model does not verify senders or links. Read the full report in <a href="/how-it-works#model">How it works</a>.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How does SIFT catch Indian scams like UPI refund PIN requests or fake internship fees?</summary>
+          <div class="faq-body">The rule engine looks for explicit patterns: asking for an OTP, password or UPI PIN; pairing a refund claim with scanning a QR code or entering a PIN; asking for a registration fee in a job or internship message; account-block pressure; prize fees; and urgency. These rules are deterministic and work on the text you paste, including Hinglish phrases the rules match. The model adds supporting evidence on top but never overrides a rule.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Can SIFT tell me if a link is safe?</summary>
+          <div class="faq-body">No. SIFT reads link structure only: shorteners, IP-address hosts, punycode, embedded credentials, deep subdomains and encoded parts. It does not open the page, follow redirects, run DNS lookups or check live reputation. A normal-looking link can still be dangerous.</div>
+        </details>
+        <details class="faq-item">
+          <summary>What should I do if I already paid or shared an OTP or UPI PIN?</summary>
+          <div class="faq-body">Call your bank or payment app immediately using the official number on your card or inside the app. Report it at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or call <a href="tel:1930">1930</a>. Keep the message, transaction ID, amount, time and recipient details. Do not pay anyone who promises to recover your money.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Does the screenshot feature upload my image?</summary>
+          <div class="faq-body">No. The text reader (Tesseract OCR) runs inside your browser. The image stays on your device. The extracted text is placed in the message box so you can review it before you press “Check this message”.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How can a bank or fintech support desk use SIFT?</summary>
+          <div class="faq-body">Use the versioned REST API: create a demo key with <code>POST /api/v1/keys</code>, then call <code>POST /api/v1/analyze</code> or <code>POST /api/v1/batch</code> (up to 25 items) with the <code>X-API-Key</code> header. See the live demo and reference on the <a href="/for-banks">For banks</a> page.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Is SIFT open source? Can we self-host it?</summary>
+          <div class="faq-body">Yes. The code is on <a href="https://github.com/AlfinTG/SIFT" target="_blank" rel="noopener noreferrer">GitHub</a> under the MIT License. It runs as one FastAPI service with a static frontend and SQLite for API key hashes. See the README for local setup and Render settings.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Is SIFT an official bank or government tool?</summary>
+          <div class="faq-body">No. SIFT is an independent product built by Alfin Tom George. It is not affiliated with any bank, payment app, or government body. It only helps you read the warning signs. Always verify through official channels.</div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="SIFT home">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#d8f36a"/><path d="M8 14h10l-6 6H6z" fill="#d8f36a" opacity=".78"/></svg></span>
+            <span><span class="brand-name">SIFT</span><span class="brand-tag">Scam check for UPI-era India</span></span>
+          </a>
+          <p>Evidence-first scam message and link checks for people, small businesses and bank support teams.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="/#check">Check a message</a><a href="/how-it-works">How it works</a><a href="/for-banks">For banks</a><a href="/privacy">Trust &amp; privacy</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="https://github.com/AlfinTG/SIFT" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year">2026</span> SIFT · Built by Alfin Tom George · v1.0.0</span><span>Evidence-first, not a guarantee · Messages not stored</span></div>
+    </div>
+  </footer>
+</body>
+</html>

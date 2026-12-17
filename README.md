@@ -1,39 +1,37 @@
-# SIFT — Explainable Scam & Message Safety Check
+# SIFT — Scam check for UPI-era India
 
-SIFT is a FastAPI web app that inspects suspicious messages and links and explains the warning signs in plain language. It combines an independent, deterministic rule engine with a trained text classifier. Every result shows an Evidence Trail, safe next steps, and clear limits on what SIFT cannot verify.
+**Sift the scam before you pay.** SIFT checks suspicious SMS, WhatsApp messages and links and explains the warning signs in plain language. It combines a deterministic rule engine, a trained text classifier and a local link structure check. Every result shows an Evidence Trail, safe next steps and clear limits.
 
-**Live demo:** _Add the Render URL here before submission._ <!-- LIVE_DEMO_URL -->
+Live service: deploy this repo with `render.yaml` (see [Deployment](#deployment-render)). Product brief for reviewers: [`PRODUCT.md`](PRODUCT.md).
 
-> Privacy note: on the hosted app, the message is sent to the SIFT server for analysis and is not stored. SIFT does not open or visit submitted links. It reads link structure only.
+> **Privacy:** on the hosted app, your message goes to the SIFT server for analysis and is not stored. Links are read by structure only and never opened. Recent checks and feedback stay in your browser only.
 
-## What SIFT does
+## What is in the product
 
-- **Rule engine (deterministic, authoritative):** detects explicit scam patterns such as upfront job fees, UPI refund/PIN manipulation, credential requests, account pressure, reward-fee bait, and urgency. Protective warnings such as "Never share your OTP" are not treated as requests.
-- **Text classifier (supporting evidence):** TF-IDF (word 1-2 grams + character 3-5 grams) with Logistic Regression, trained on the public UCI SMS Spam Collection. A SCAM prediction adds one medium-severity supporting signal. It never overrides a critical or high rule verdict. A missing artifact falls back to rules-only with no fabricated score.
-- **URL structure check:** local parsing only. It flags shorteners, IP-address hosts, punycode, embedded credentials, deep subdomains, and encoded components. It never opens links, follows redirects, or runs DNS lookups.
+- **Check a message, link or screenshot** from one mobile-first page.
+  - Message tab: paste text or load a sample.
+  - Link tab: structure-only check (shorteners, IP hosts, punycode, embedded credentials, deep subdomains, encoded components).
+  - Screenshot tab: text is read in your browser with Tesseract OCR; the image is not uploaded.
+- **Evidence-first result**: risk level, evidence-strength label, plain-language summary, incident-specific next steps, each signal with the phrase that triggered it, model status, and “what SIFT cannot verify”.
+- **Local history and feedback** in `localStorage` (last 8 checks). Clear with one button. Nothing is sent to the server.
+- **Safe reporting guidance** for `cybercrime.gov.in` and helpline `1930`.
+- **Product pages**: `/how-it-works`, `/for-banks`, `/privacy`, `/faq`, `/contact`.
+- **Partner API v1**: demo API keys (stored hashed), single check, batch check (up to 25 items), rate limits, `/api/meta` and OpenAPI docs at `/docs`.
 
-## 3 sample checks
+## Measured model accuracy
 
-| Sample message | Expected risk level | Main evidence |
-| --- | --- | --- |
-| "Congratulations, you are shortlisted for an internship. Pay ₹799 as a registration fee today to confirm your seat." | **high** | Upfront job fee (rule), urgency (rule) |
-| "Your refund is pending. Scan the QR code and enter your UPI PIN immediately to receive the amount." | **critical** | Credential request + UPI refund manipulation (rules), supporting model signal |
-| "Security reminder: Never share your OTP, password, or UPI PIN with anyone." | **low_indicators** | No warning signs; protective advice is not flagged as a credential request |
+The classifier is TF-IDF (word 1–2 grams + character 3–5 grams) with Logistic Regression, trained on the public **UCI SMS Spam Collection v.1** (5,574 labeled English SMS: 4,827 legitimate, 747 spam). Split: stratified random 80/20 (4,459 train, 1,115 held-out test, random state 42). The artifact is committed at `ml/artifacts/message_classifier.joblib`.
 
-## Model evaluation (measured, held-out)
-
-The classifier was trained and tested on the public **UCI SMS Spam Collection v.1** (5,574 labeled English SMS messages; 4,827 legitimate/ham, 747 spam). Split: stratified random 80/20 train/test, random state 42 (4,459 train, 1,115 test). The artifact is committed at `ml/artifacts/message_classifier.joblib`.
-
-| Class (test set) | Precision | Recall | F1 | Support |
+| Class (held-out test set) | Precision | Recall | F1 | Support |
 | --- | --- | --- | --- | --- |
 | SCAM (spam) | 0.9862 | 0.9597 | 0.9728 | 149 |
 | LEGITIMATE (ham) | 0.9938 | 0.9979 | 0.9959 | 966 |
 
 **Overall accuracy: 99.28% (1,107 / 1,115).** Confusion matrix: 964 true negatives, 2 false positives, 6 false negatives, 143 true positives.
 
-**Limits:** these numbers are measured on the held-out **public SMS spam test set** (English SMS spam data from the UK/Singapore, published in 2011). Real Indian scam messages — UPI refunds, fake internships, KYC/OTP phishing, Hinglish or regional-language text — may differ, and accuracy on them is not measured here. The model does not verify senders, links, or claims, and its score is not a calibrated probability. Full details: [`docs/MODEL_EVALUATION.md`](docs/MODEL_EVALUATION.md) and [`docs/model_evaluation.json`](docs/model_evaluation.json).
+**Limits:** measured only on the held-out **public SMS spam test set** (English SMS from the UK/Singapore, 2011). Real Indian scam messages — UPI refunds, fake internships, KYC/OTP phishing, Hinglish or regional-language text — may differ, and accuracy on them is not measured here. The score is not a calibrated probability and never overrides rule findings. Full report: [`docs/MODEL_EVALUATION.md`](docs/MODEL_EVALUATION.md) and [`docs/model_evaluation.json`](docs/model_evaluation.json).
 
-Dataset source: <https://archive.ics.uci.edu/dataset/228/sms+spam+collection> (Almeida, Gómez Hidalgo, Yamakami, ACM DOCENG 2011). The dataset copy is committed at `ml/data/sms_spam/SMSSpamCollection`. Reproduce with:
+Dataset: <https://archive.ics.uci.edu/dataset/228/sms+spam+collection> (Almeida, Gómez Hidalgo, Yamakami, ACM DOCENG 2011). Reproduce:
 
 ```bash
 python -m ml.download_sms_spam
@@ -43,51 +41,25 @@ python -m ml.train_public_sms
 ## Architecture
 
 ```
-frontend/index.html + app.js + styles.css   (static UI, no build step)
-            │ POST /api/analyze
-            ▼
-app/main.py (FastAPI)
-            ▼
-app/services/analyzer.py  ──►  rules.py        (deterministic, authoritative)
-            │             ──►  url_inspector.py (local parsing only)
-            │             ──►  classifier.py ──► ml/classifier.py ──► ml/artifacts/message_classifier.joblib
-            ▼
-Evidence Trail + assessment + model status + limitations + incident-aware next steps
+frontend/*.html + styles.css + app.js + teams.js   (static, no build step)
+        │  POST /api/analyze  (public single check)
+        │  POST /api/v1/analyze | /api/v1/batch (API key)
+        ▼
+app/main.py (FastAPI 1.0.0)
+  ├─ rules.py          deterministic, authoritative (6 rules)
+  ├─ classifier.py ──► ml/classifier.py ──► ml/artifacts/message_classifier.joblib
+  ├─ url_inspector.py  local parsing only, never opens links
+  ├─ keystore.py       SQLite: hashed API keys + usage counts only
+  ├─ ratelimit.py      in-memory per-IP / per-key limits
+  └─ guidance.py       incident-aware next steps
 ```
 
-- Explicit rules are independent and authoritative. A critical rule verdict can never be lowered by the model.
-- A SCAM model prediction adds a medium-severity `model_scam_signal`; a LEGITIMATE prediction adds no signal and never suppresses rule or URL findings.
-- If the artifact is missing or inference fails, the response reports `model.status` = `unavailable` or `error` with `prediction: null` and `score: null`.
+- **Rules are authoritative.** A critical rule verdict can never be lowered by the model.
+- **Model adds support only.** A SCAM prediction adds one medium signal; a LEGITIMATE prediction adds none and never hides rules.
+- **Fallback is honest.** Missing/unreadable artifact → `model.status = "unavailable"` or `"error"`, `prediction: null`, `score: null`, no `ml` signal.
+- **No message storage.** Message text and results are processed in memory. Only API key hashes and counters are stored.
 
-## API example
-
-```bash
-curl -s -X POST http://127.0.0.1:8000/api/analyze \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Your refund is pending. Scan the QR code and enter your UPI PIN immediately."}'
-```
-
-Health check:
-
-```bash
-curl -s http://127.0.0.1:8000/api/health
-# {"status":"ok","service":"sift"}
-```
-
-The response contains `assessment`, `model` (`available`, `status`, `prediction`, `score`, `score_name`, `limitation`), `signals` (Evidence Trail, each with `source`, `signal_id`, `evidence`, `reason`, `severity`, `recommended_action`), `urls`, `limitations`, and `next_steps`. See [`docs/API.md`](docs/API.md) for the full contract, input limits, and validation errors.
-
-## For teams / API use
-
-SIFT can be called from a chat app, support tool, or training workflow through one JSON endpoint:
-
-- `POST /api/analyze` accepts `message` (up to 10,000 characters), optional `url` (up to 2,048 characters), `include_url_inspection`, and `incident_status` (`received_only`, `clicked_link`, `shared_personal_data`, `shared_credentials`, `made_payment`) to tailor next steps.
-- The response is structured and typed, so your UI can render the Evidence Trail, show the model status, and list the limits.
-- SIFT does not store submitted messages. For production use, put your own retention, auth, and rate-limit controls in front of it, and treat every risk level as an indicator, not proof.
-- Do not use SIFT as the only check before a payment or credential sharing. Verify through official channels.
-
-## Run locally
-
-Use Python 3.11 or newer.
+## Quick start
 
 ```bash
 python -m venv .venv
@@ -96,33 +68,85 @@ python -m pip install -r requirements.txt
 python -m uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/`.
+Open `http://127.0.0.1:8000/`. Interactive API docs: `http://127.0.0.1:8000/docs`. Health: `/api/health`. Meta: `/api/meta`.
 
-## Tests
+## API examples
+
+Public single check (no key, rate-limited):
 
 ```bash
-python -m pytest
+curl -s -X POST http://127.0.0.1:8000/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Your refund is pending. Scan the QR code and enter your UPI PIN immediately."}'
 ```
 
-The suite covers rules, URL parsing, the API contract, ML integration and model/rule interaction, artifact fallback, the frontend contract, and evaluation-report sanity checks.
+Issue a demo key (shown once, stored hashed):
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/v1/keys \
+  -H "Content-Type: application/json" \
+  -d '{"label":"support-desk-pilot"}'
+```
+
+Partner single check and batch (up to 25 items):
+
+```bash
+curl -s -X POST http://127.0.0.1:8000/api/v1/analyze \
+  -H "Content-Type: application/json" -H "X-API-Key: sift_live_..." \
+  -d '{"message":"Pay ₹799 registration fee for this internship today."}'
+
+curl -s -X POST http://127.0.0.1:8000/api/v1/batch \
+  -H "Content-Type: application/json" -H "X-API-Key: sift_live_..." \
+  -d '{"items":[{"id":"ticket-1","message":"Your KYC will expire today. Share OTP."}]}'
+```
+
+Full reference: [`docs/API.md`](docs/API.md). The live demo on `/for-banks` creates a key and runs a batch check in the browser.
+
+## Tests and CI
+
+```bash
+python -m pytest -q --cov=app --cov-report=term-missing
+```
+
+The suite covers rules, URL parsing, API contract, model + rule interaction, fallback, public evaluation sanity, API keys, batch validation, rate limits, product pages and frontend contracts. CI (`.github/workflows/ci.yml`) runs tests, coverage, uploads `coverage.xml` and checks that the service starts and answers `/api/health`.
 
 ## Deployment (Render)
 
-`render.yaml` is included. It installs `requirements.txt` and starts:
+`render.yaml` defines one Python web service:
 
-```bash
-uvicorn app.main:app --host 0.0.0.0 --port $PORT
-```
+| Setting | Value |
+| --- | --- |
+| Runtime | Python (3.11+) |
+| Build command | `pip install -r requirements.txt` |
+| Start command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Health check path | `/api/health` |
+| Plan | free |
+| Environment variables | none required |
 
-Health check path: `/api/health`. Push the repo, create a Render Blueprint or Web Service from `AlfinTG/SIFT`, and connect the `main` branch. The committed model artifact is included in the deployment, so the ML engine starts with no extra training step.
+Optional environment variables: `SIFT_DB_PATH` (SQLite path for API keys; default `data/sift.sqlite3`), `SIFT_PUBLIC_RATE_LIMIT` (120), `SIFT_KEY_RATE_LIMIT` (60), `SIFT_KEY_ISSUE_RATE_LIMIT` (10).
 
-## Offline dataset and training notes
+Notes for Render:
+- The model artifact is committed, so no training step is needed at build time.
+- On Render's free plan the disk is ephemeral: demo API keys can reset on restart/redeploy. Use a persistent disk or managed database for pilot keys.
+- No secrets are required. Never commit API keys.
 
-Earlier synthetic-dataset review tooling (`ml/prepare_dataset.py`, `ml/dataset_review.py`, `ml/consolidate_review.py`, `ml/train.py`, `ml/evaluate.py`) and its audit trail remain in the repo under `ml/` and `docs/ML_EXECUTION_REPORT.md`. The live model now uses the public UCI SMS Spam Collection through `ml/train_public_sms.py`.
+## Screenshots
+
+Captured from the running app: [`docs/screenshots/home-desktop.png`](docs/screenshots/home-desktop.png), [`home-mobile.png`](docs/screenshots/home-mobile.png), [`home-result-desktop.png`](docs/screenshots/home-result-desktop.png), [`for-banks.png`](docs/screenshots/for-banks.png), [`how-it-works.png`](docs/screenshots/how-it-works.png).
+
+## Project docs
+
+- [`PRODUCT.md`](PRODUCT.md) — vision, users, market hypothesis, go-to-market, roadmap, honest status
+- [`docs/API.md`](docs/API.md) — API v1 reference and error format
+- [`docs/MODEL_EVALUATION.md`](docs/MODEL_EVALUATION.md) — full evaluation and limits
+- [`docs/SECURITY.md`](docs/SECURITY.md) — security notes and responsible disclosure
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — local setup, rules for data and claims
+- [`LICENSE`](LICENSE) — MIT License
 
 ## Limits
 
 - SIFT has not verified the sender, domain ownership, website reputation, page contents, or whether a claimed event is real.
-- URL checks are structural only; SIFT never opens links.
+- URL checks are structural only; links are never opened.
 - A low-indicator result does not mean a message is safe.
 - The model was trained on public English SMS spam data; real Indian scam messages may differ.
+- SIFT is an independent product by Alfin Tom George. It is not affiliated with any bank, payment app or government body.

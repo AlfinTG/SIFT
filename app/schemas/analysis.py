@@ -1,4 +1,4 @@
-"""Typed API contracts for the first, rules-only SIFT analysis slice."""
+"""Typed API contracts for SIFT analysis, batch checks, and API keys."""
 
 from typing import Literal
 
@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, model_validator
 
 MAX_MESSAGE_LENGTH = 10_000
 MAX_URL_LENGTH = 2_048
+MAX_BATCH_ITEMS = 25
 
 IncidentStatus = Literal[
     "received_only",
@@ -17,6 +18,7 @@ IncidentStatus = Literal[
 ]
 Severity = Literal["informational", "low", "medium", "high", "critical"]
 SignalSource = Literal["ml", "rule", "url"]
+Confidence = Literal["high", "medium", "low"]
 
 
 class AnalyzeRequest(BaseModel):
@@ -61,6 +63,8 @@ class Assessment(BaseModel):
     level: Literal["low_indicators", "moderate", "high", "critical"]
     summary: str
     uncertain: bool
+    confidence: Confidence = "low"
+    confidence_basis: str = ""
     contributing_sources: list[SignalSource] = Field(default_factory=list)
 
 
@@ -83,3 +87,44 @@ class AnalyzeResponse(BaseModel):
     urls: list[UrlInspection]
     limitations: list[str]
     next_steps: list[str]
+
+
+class BatchItem(AnalyzeRequest):
+    """One message or URL inside a partner batch request."""
+
+    id: str = Field(default="", max_length=64)
+
+
+class BatchRequest(BaseModel):
+    items: list[BatchItem] = Field(min_length=1, max_length=MAX_BATCH_ITEMS)
+
+    @model_validator(mode="after")
+    def ensure_unique_ids(self) -> "BatchRequest":
+        ids = [item.id for item in self.items if item.id.strip()]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Batch item ids must be unique when provided.")
+        return self
+
+
+class BatchResult(AnalyzeResponse):
+    id: str = ""
+
+
+class BatchResponse(BaseModel):
+    api_version: str = "v1"
+    count: int
+    results: list[BatchResult]
+
+
+class KeyIssueRequest(BaseModel):
+    label: str = Field(default="demo", max_length=60)
+
+
+class KeyIssueResponse(BaseModel):
+    api_key: str
+    key_prefix: str
+    label: str
+    created_at: str
+    plan: str = "demo"
+    limit_per_minute: int
+    note: str = "Copy this key now. SIFT stores only a hash of it and cannot show it again."

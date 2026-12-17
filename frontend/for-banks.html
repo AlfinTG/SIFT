@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For banks &amp; fintech support teams — SIFT API</title>
+  <meta name="description" content="Add evidence-first scam message triage to your support desk with the SIFT API: demo API keys, a single-check endpoint and a batch endpoint for up to 25 tickets. No message storage.">
+  <meta name="theme-color" content="#0b3b2e">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b3b2e'/%3E%3Cpath d='M9 11h14l-5 5H9zm3 7h9l-5 5h-9z' fill='%23d8f36a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/common.js" defer></script>
+  <script src="/teams.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="SIFT home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#d8f36a"/><path d="M8 14h10l-6 6H6z" fill="#d8f36a" opacity=".78"/></svg></span>
+        <span><span class="brand-name">SIFT</span><span class="brand-tag">Scam check for UPI-era India</span></span>
+      </a>
+      <nav class="nav-desktop" aria-label="Main navigation">
+        <a href="/#check">Check</a><a href="/how-it-works">How it works</a><a href="/for-banks" class="active">For banks</a><a href="/privacy">Trust &amp; privacy</a><a href="/faq">FAQ</a><a href="/contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-primary btn-sm" href="/#check">Check a message</a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation">
+      <a href="/#check">Check a message</a><a href="/how-it-works">How it works</a><a href="/for-banks">For banks</a><a href="/privacy">Trust &amp; privacy</a><a href="/faq">FAQ</a><a href="/contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <span class="eyebrow"><span class="dot"></span> SIFT API v1 · For support desks</span>
+        <h1>Give fraud support a clear first line of triage.</h1>
+        <p>When a customer forwards a suspicious message, your agent needs the evidence fast. SIFT returns a risk level, the exact signals, safe next steps and clear limits in one JSON response — for a single message or a batch of tickets.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#try">Try the live API demo</a>
+          <a class="btn btn-secondary" href="#docs">Read the API reference</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top: 14px;">
+      <div class="container grid-3">
+        <div class="feature-card">
+          <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+          <h3>Evidence, not a black box</h3>
+          <p>Every response shows each rule, link and model signal with the exact phrase, why it matters and what the customer should do. Agents can read the reason to the customer.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 10h8M8 14h5"/></svg></div>
+          <h3>Batch up to 25 tickets</h3>
+          <p>Triage a queue of forwarded messages or links in one call. Each item gets its own id, assessment and Evidence Trail. Typical response time is well under a second per small batch.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg></div>
+          <h3>Built for low data retention</h3>
+          <p>Message text is processed for the request and never written to a database. API keys are stored hashed. Limit your own logs and retention to what your policy requires.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="try" aria-labelledby="try-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Live demo</span>
+            <h2 id="try-heading">Issue a demo key and run a batch check.</h2>
+            <p>This demo uses the same public endpoints as the live API. Demo keys are for evaluation; there is no paid plan or SLA yet.</p>
+          </div>
+        </div>
+        <div class="api-grid">
+          <div class="panel side-card">
+            <h3>1. Create a demo key</h3>
+            <p>Keys are shown once and stored only as a SHA-256 hash. Rate limit: 60 key requests per minute per key.</p>
+            <div style="margin-top: 10px;">
+              <label class="field-label" for="key-label">Label (for example, support-desk-pilot)</label>
+              <input id="key-label" type="text" maxlength="60" placeholder="support-desk-pilot" autocomplete="off">
+            </div>
+            <div class="hero-actions" style="margin-top: 12px;">
+              <button class="btn btn-primary btn-sm" id="issue-key-btn" type="button">Create demo API key</button>
+              <button class="btn btn-ghost btn-sm" id="copy-key-btn" type="button">Copy key</button>
+            </div>
+            <div id="issued-key" class="key-box empty" style="margin-top: 12px;" aria-live="polite">Your key will appear here.</div>
+          </div>
+          <div class="panel side-card">
+            <h3>2. Run a batch check</h3>
+            <p>Paste your key and up to 10 lines (one message or link per line). Results appear below.</p>
+            <div style="margin-top: 10px;">
+              <label class="field-label" for="api-key-input">API key</label>
+              <input id="api-key-input" type="text" placeholder="sift_live_…" autocomplete="off" spellcheck="false">
+            </div>
+            <div style="margin-top: 10px;">
+              <label class="field-label" for="batch-input">Messages or links, one per line</label>
+              <textarea id="batch-input" style="min-height: 104px;" spellcheck="false">Congratulations, you are shortlisted for an internship. Pay ₹799 as a registration fee today.
+Your refund is pending. Scan the QR code and enter your UPI PIN immediately.
+Security reminder: Never share your OTP, password, or UPI PIN with anyone.
+https://bit.ly/offer</textarea>
+            </div>
+            <div class="hero-actions" style="margin-top: 10px;">
+              <button class="btn btn-primary btn-sm" id="run-batch-btn" type="button">Run batch check</button>
+            </div>
+            <div id="batch-status" class="field-meta" style="margin-top: 8px;" role="status" aria-live="polite"></div>
+            <div id="batch-results" class="batch-results"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="docs" aria-labelledby="docs-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">API reference</span>
+            <h2 id="docs-heading">SIFT API v1</h2>
+            <p>Base URL: the same origin as this page. All requests and responses are JSON. Open interactive docs at <code>/docs</code>.</p>
+          </div>
+        </div>
+        <div class="prose">
+          <div class="card-block">
+            <div class="endpoint-row"><span class="method">POST</span><span class="endpoint-path">/api/analyze</span><span class="inline-tag">Public · no key</span></div>
+            <p>Single check for the web app. Rate limited by IP (120 requests per minute by default). Nothing is stored.</p>
+          </div>
+          <div class="card-block">
+            <div class="endpoint-row"><span class="method">POST</span><span class="endpoint-path">/api/v1/analyze</span><span class="inline-tag">API key required</span></div>
+            <p>Partner single check. Send the key in the <code>X-API-Key</code> header or as <code>Authorization: Bearer &lt;key&gt;</code>. Same response shape as the public endpoint. Rate limit: 60 requests per minute per key.</p>
+          </div>
+          <div class="card-block">
+            <div class="endpoint-row"><span class="method">POST</span><span class="endpoint-path">/api/v1/batch</span><span class="inline-tag">API key required</span></div>
+            <p>Check 1 to 25 items per call. Each item has an optional <code>id</code>, <code>message</code>, optional <code>url</code>, <code>include_url_inspection</code> and <code>incident_status</code>. Response returns <code>count</code> and a <code>results</code> array with the same fields as a single analysis plus <code>id</code>.</p>
+          </div>
+          <div class="card-block">
+            <div class="endpoint-row"><span class="method">POST</span><span class="endpoint-path">/api/v1/keys</span><span class="inline-tag">Public · demo</span></div>
+            <p>Body: <code>{"label": "support-desk-pilot"}</code>. Returns a new key once with its prefix and rate limit. Only a hash is stored. Limited to 10 key requests per hour per IP by default.</p>
+          </div>
+          <div class="card-block">
+            <div class="endpoint-row"><span class="method get">GET</span><span class="endpoint-path">/api/health</span> and <span class="endpoint-path">/api/meta</span></div>
+            <p><code>/api/health</code> returns a simple status. <code>/api/meta</code> returns the product version, API version, model availability, measured evaluation summary, rule list and limits.</p>
+          </div>
+
+          <div class="card-block">
+            <h3>Request example</h3>
+            <pre class="code-block" style="margin-top: 10px;">curl -X POST https://YOUR-SERVICE.onrender.com/api/v1/batch \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: sift_live_..." \
+  -d '{"items":[{"id":"ticket-1042","message":"Pay ₹799 registration fee for this internship today."}]}'</pre>
+            <h3 style="margin-top: 16px;">Response essentials</h3>
+            <pre class="code-block" style="margin-top: 10px;">{
+  "api_version": "v1",
+  "count": 1,
+  "results": [{
+    "id": "ticket-1042",
+    "assessment": {
+      "level": "high",
+      "summary": "Several warning signs or a high-concern indicator were detected.",
+      "uncertain": true,
+      "confidence": "high",
+      "confidence_basis": "Strong evidence: ...",
+      "contributing_sources": ["rule"]
+    },
+    "model": { "available": true, "prediction": "LEGITIMATE", "score": 0.57, "score_name": "model_score_not_calibrated_probability" },
+    "signals": [ ... ],
+    "urls": [],
+    "limitations": [ ... ],
+    "next_steps": [ ... ]
+  }]
+}</pre>
+            <p style="margin-top: 10px;"><strong>Risk levels:</strong> <code>critical</code> (very high risk), <code>high</code>, <code>moderate</code>, <code>low_indicators</code> (no strong signs; not a safety guarantee). <strong>Rate limit headers:</strong> <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, <code>X-RateLimit-Reset</code>. A <code>429</code> response includes <code>Retry-After</code>. Errors use FastAPI's <code>detail</code> field.</p>
+          </div>
+
+          <div class="grid-2">
+            <div class="card-block">
+              <h3>How a support desk can use it</h3>
+              <ul style="margin-top: 8px;">
+                <li>Paste a customer's forwarded message into an internal tool and show the Evidence Trail to the agent.</li>
+                <li>Batch-check queued tickets and route <code>critical</code> / <code>high</code> cases to a fraud specialist first.</li>
+                <li>Use the safe next steps as an agent script for reporting and verification.</li>
+                <li>Keep your own audit log only as long as your policy allows; SIFT does not store messages.</li>
+              </ul>
+            </div>
+            <div class="card-block">
+              <h3>Security and readiness</h3>
+              <ul style="margin-top: 8px;">
+                <li>API keys are generated with a secure random token and stored as SHA-256 hashes.</li>
+                <li>Per-IP and per-key rate limits reduce abuse.</li>
+                <li>Only the rule, text model and URL parser run on your data. No external AI calls.</li>
+                <li>This is a demo-grade service, not a certified fraud system. See <a href="/privacy">Trust &amp; privacy</a> and <a href="https://github.com/AlfinTG/SIFT/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="SIFT home">
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#d8f36a"/><path d="M8 14h10l-6 6H6z" fill="#d8f36a" opacity=".78"/></svg></span>
+            <span><span class="brand-name">SIFT</span><span class="brand-tag">Scam check for UPI-era India</span></span>
+          </a>
+          <p>Evidence-first scam message and link checks for people, small businesses and bank support teams.</p>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="/#check">Check a message</a><a href="/how-it-works">How it works</a><a href="/for-banks">For banks</a><a href="/privacy">Trust &amp; privacy</a><a href="/faq">FAQ</a><a href="/contact">Contact</a><a href="https://github.com/AlfinTG/SIFT" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year">2026</span> SIFT · Built by Alfin Tom George · v1.0.0</span><span>Evidence-first, not a guarantee · Messages not stored</span></div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -98,6 +98,8 @@ def test_url_signal_combines_with_scam_model(monkeypatch) -> None:
 def test_frontend_contains_safe_model_rendering() -> None:
     page = client.get("/").text
     script = client.get("/app.js").text
-    assert 'id="mlModelDetails"' in page
-    assert "model.available" in script
-    assert "not a probability or proof" in script
+    assert 'id="result-content"' in page
+    assert "data.model?.available" in script
+    assert "Rules-only fallback" in script
+    assert "uncalibrated score" in script
+    assert "not a safety guarantee" in page or "not a guarantee" in page

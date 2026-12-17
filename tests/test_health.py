@@ -17,6 +17,7 @@ def test_frontend_shell_is_served() -> None:
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "Don't just read it." in response.text
+    assert "Sift the scam" in response.text
     assert "/app.js" in response.text
-    assert 'id="url-inspections"' in response.text
+    assert 'id="results"' in response.text
+    assert 'id="message-input"' in response.text

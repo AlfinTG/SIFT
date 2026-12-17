@@ -10,6 +10,17 @@ import re
 from app.schemas.analysis import EvidenceSignal
 
 
+RULE_ENGINE_VERSION = "1.1.0"
+RULE_IDS = [
+    "credential_disclosure_request",
+    "upfront_job_fee",
+    "upi_refund_manipulation",
+    "account_pressure",
+    "reward_claim_fee",
+    "urgency_pressure",
+]
+
+
 def _signal(
     signal_id: str,
     evidence: str,
