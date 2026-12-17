@@ -29,7 +29,7 @@
     issueBtn.addEventListener("click", async () => {
       issueBtn.disabled = true;
       const original = issueBtn.textContent;
-      issueBtn.textContent = "Creating key…";
+      issueBtn.textContent = "Making a key…";
       try {
         const response = await fetch("/api/v1/keys", {
           method: "POST",
@@ -39,17 +39,17 @@
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
           const message = response.status === 429
-            ? "Key request limit reached. Try again later."
-            : data?.detail?.[0]?.msg || data?.detail || "Could not create a key.";
+            ? "That is a lot of key requests. Take a short break, then try again."
+            : data?.detail?.[0]?.msg || data?.detail || "We could not make a key just now. Try again.";
           setKeyBox(String(message), true);
           return;
         }
         latestKey = data.api_key;
         setKeyBox(data.api_key, false);
         if (apiKeyInput) apiKeyInput.value = data.api_key;
-        if (batchStatus) batchStatus.textContent = `Key ready: ${data.key_prefix}… · ${data.plan} plan · ${data.limit_per_minute} requests/minute. Copy it now; it is stored only as a hash.`;
+        if (batchStatus) batchStatus.textContent = `Key ready: ${data.key_prefix}… · ${data.plan} plan · ${data.limit_per_minute} requests/minute. Copy it now — we only keep a hash, so it will not be shown again.`;
       } catch {
-        setKeyBox("Cannot reach the API right now. Try again in a moment.", true);
+        setKeyBox("We could not reach the API. Check your connection and try again.", true);
       } finally {
         issueBtn.disabled = false;
         issueBtn.textContent = original;
@@ -64,7 +64,7 @@
         await navigator.clipboard.writeText(latestKey);
         if (batchStatus) batchStatus.textContent = "Key copied to clipboard.";
       } catch {
-        if (batchStatus) batchStatus.textContent = "Copy failed. Select the key and copy it manually.";
+        if (batchStatus) batchStatus.textContent = "Copy did not work. Select the key and copy it by hand.";
       }
     });
   }
@@ -75,15 +75,15 @@
       const lines = (batchInput?.value || "").split("\n").map((line) => line.trim()).filter(Boolean);
       batchResults?.replaceChildren();
       if (!key) {
-        if (batchStatus) batchStatus.textContent = "Create a demo key first, or paste an existing key.";
+        if (batchStatus) batchStatus.textContent = "Make a demo key first, or paste one you already have.";
         return;
       }
       if (lines.length === 0) {
-        if (batchStatus) batchStatus.textContent = "Add at least one message or link, one per line.";
+        if (batchStatus) batchStatus.textContent = "Add at least one message or link. One per line, please.";
         return;
       }
       if (lines.length > 10) {
-        if (batchStatus) batchStatus.textContent = "The demo box accepts up to 10 lines. The API accepts up to 25 items per call.";
+        if (batchStatus) batchStatus.textContent = "This box takes up to 10 lines. The API itself takes up to 25 items per call.";
         return;
       }
       batchBtn.disabled = true;
@@ -130,7 +130,7 @@
           batchResults?.append(row);
         });
       } catch {
-        if (batchStatus) batchStatus.textContent = "Cannot reach the API right now.";
+        if (batchStatus) batchStatus.textContent = "We could not reach the API. Check your connection and try again.";
       } finally {
         batchBtn.disabled = false;
       }

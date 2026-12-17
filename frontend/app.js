@@ -23,6 +23,7 @@
   const formErrorText = $("#form-error-text");
   const formErrorClose = $("#form-error-close");
   const loading = $("#loading");
+  const checksRun = $("#checks-run");
   const results = $("#results");
   const resultContent = $("#result-content");
   const historyList = $("#history-list");
@@ -34,14 +35,40 @@
   let activeMode = "message";
   let currentRecordId = null;
   let ocrText = "";
+  let checksTimer = null;
 
   const VERDICTS = {
-    critical: { label: "Very high risk", note: "Do not pay, share a code, or open the link. Verify independently now." },
-    high: { label: "High risk", note: "Stop and verify before you act on this message." },
-    moderate: { label: "Be careful", note: "Some warning signs were found. Check through an official channel." },
-    low_indicators: { label: "No strong signs", note: "SIFT found few or no warning signs. This does not prove it is safe." },
+    critical: {
+      label: "Very high risk",
+      code: "CRITICAL",
+      stamp: "do not pay",
+      note: "Do not pay. Do not share the code or PIN. Do not open the link. If money already left, call your bank now.",
+    },
+    high: {
+      label: "High risk",
+      code: "HIGH",
+      stamp: "check first",
+      note: "Pause before you reply or pay. Check the sender through an official app or a number you find yourself.",
+    },
+    moderate: {
+      label: "Be careful",
+      code: "MODERATE",
+      stamp: "go slow",
+      note: "Something looks off. Take a minute and check it another way before you act.",
+    },
+    low_indicators: {
+      label: "No strong signs",
+      code: "LOW",
+      stamp: "looks calm",
+      note: "Nothing obvious jumped out. That is a good sign, not a guarantee. Check the sender another way if money is involved.",
+    },
   };
-  const SOURCE_LABELS = { rule: "Rule engine", url: "Link check", ml: "Text model" };
+  const SOURCE_LABELS = { rule: "Rule", url: "Link shape", ml: "Text model" };
+  const MESSAGE_BTN = {
+    message: "Sift this message",
+    link: "Sift this link",
+    screenshot: "Pick a screenshot first",
+  };
   const SAMPLES = {
     internship: { mode: "message", text: "Congratulations, you are shortlisted for an internship. Pay ₹799 as a registration fee today to confirm your seat." },
     upipin: { mode: "message", text: "Your refund is pending. Scan the QR code and enter your UPI PIN immediately to receive the amount." },
@@ -60,10 +87,10 @@
 
   function showError(message) {
     if (formErrorText) formErrorText.textContent = message;
-    if (formError) formError.classList.remove("hidden");
+    if (formError) formError.hidden = false;
   }
   function hideError() {
-    if (formError) formError.classList.add("hidden");
+    if (formError) formError.hidden = true;
   }
   if (formErrorClose) formErrorClose.addEventListener("click", hideError);
 
@@ -80,6 +107,7 @@
       if (panel) panel.hidden = key !== mode;
     });
     hideError();
+    if (analyzeBtnText && !analyzeBtn?.disabled) analyzeBtnText.textContent = MESSAGE_BTN[mode] || "Sift this message";
     const target = mode === "link" ? linkInput : mode === "message" ? messageInput : screenshotInput;
     if (target && mode !== "screenshot") target.focus();
   }
@@ -98,6 +126,36 @@
       runAnalysis();
     });
   });
+
+  // Live checks readout shown while the request is in flight.
+  function startChecks() {
+    if (!checksRun) return;
+    const items = Array.from(checksRun.querySelectorAll("li"));
+    items.forEach((item) => item.classList.remove("active", "done"));
+    if (loading) loading.classList.remove("done");
+    let index = 0;
+    if (items[0]) items[0].classList.add("active");
+    window.clearInterval(checksTimer);
+    checksTimer = window.setInterval(() => {
+      if (index < items.length) {
+        items[index].classList.remove("active");
+        items[index].classList.add("done");
+      }
+      index += 1;
+      if (index < items.length) items[index].classList.add("active");
+      if (index >= items.length) window.clearInterval(checksTimer);
+    }, 360);
+  }
+  function finishChecks() {
+    window.clearInterval(checksTimer);
+    checksTimer = null;
+    if (!checksRun) return;
+    checksRun.querySelectorAll("li").forEach((item) => {
+      item.classList.remove("active");
+      item.classList.add("done");
+    });
+    if (loading) loading.classList.add("done");
+  }
 
   // Local history stays on this device only.
   function readHistory() {
@@ -128,7 +186,7 @@
     if (!historyList || !historyEmpty) return;
     const records = readHistory();
     historyList.replaceChildren();
-    if (historyCount) historyCount.textContent = `${records.length} saved on this device`;
+    if (historyCount) historyCount.textContent = records.length === 0 ? "0 saved on this device" : `${records.length} saved on this device`;
     historyEmpty.hidden = records.length > 0;
     records.forEach((record) => {
       const item = document.createElement("button");
@@ -141,7 +199,7 @@
       preview.textContent = record.preview || "(no preview)";
       const meta = document.createElement("span");
       meta.className = "history-meta";
-      meta.textContent = `${record.mode === "link" ? "Link" : "Message"} · ${formatTime(record.ts)}`;
+      meta.textContent = `${record.mode === "link" ? "LINK" : "MSG"} · ${formatTime(record.ts)}`;
       main.append(preview, meta);
       const right = document.createElement("span");
       right.className = "history-right";
@@ -162,8 +220,13 @@
     clearHistoryBtn.addEventListener("click", () => {
       writeHistory([]);
       renderHistory();
-      showToast("Local history cleared from this browser.");
+      showToast("Cleared. Your history is gone from this browser.");
     });
+  }
+
+  function prettyTitle(id) {
+    const text = (id || "signal").replace(/_/g, " ").replace(/^upi\b/i, "UPI").replace(/\botp\b/gi, "OTP").replace(/\bkyc\b/gi, "KYC").replace(/\bqr\b/gi, "QR");
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   function createSignalCard(signal) {
@@ -177,7 +240,7 @@
     source.className = `source-tag ${signal.source}`;
     source.textContent = SOURCE_LABELS[signal.source] || signal.source;
     const title = document.createElement("span");
-    title.textContent = (signal.signal_id || "signal").replace(/_/g, " ");
+    title.textContent = prettyTitle(signal.signal_id);
     titleWrap.append(source, title);
     const sev = document.createElement("span");
     sev.className = `sev-chip ${signal.severity}`;
@@ -231,40 +294,56 @@
     const card = document.createElement("div");
     card.className = `result-card level-${level}`;
 
+    const verdictBlock = document.createElement("div");
+    verdictBlock.className = "verdict-block";
+
     const riskRow = document.createElement("div");
     riskRow.className = "risk-row";
     const badge = document.createElement("span");
     badge.className = `risk-badge ${level}`;
-    badge.textContent = verdict.label;
+    badge.textContent = `${verdict.code} // ${verdict.label}`;
     riskRow.append(badge);
     if (data.assessment.confidence) {
       const conf = document.createElement("span");
       conf.className = "conf-chip";
-      conf.textContent = `Evidence strength: ${data.assessment.confidence}`;
+      conf.textContent = `Evidence: ${data.assessment.confidence}`;
       riskRow.append(conf);
     }
     const uncertain = document.createElement("span");
     uncertain.className = "conf-chip";
-    uncertain.textContent = "Result is not a safety guarantee";
+    uncertain.textContent = "Not a safety guarantee";
     riskRow.append(uncertain);
-    card.append(riskRow);
+    const stamp = document.createElement("span");
+    stamp.className = "verdict-stamp";
+    stamp.setAttribute("aria-hidden", "true");
+    stamp.textContent = verdict.stamp;
+    riskRow.append(stamp);
+    verdictBlock.append(riskRow);
 
     const summary = document.createElement("h4");
     summary.className = "result-summary";
     summary.textContent = data.assessment.summary;
-    card.append(summary);
+    verdictBlock.append(summary);
+
+    const verdictNote = document.createElement("p");
+    verdictNote.className = "verdict-note";
+    const strongNote = document.createElement("strong");
+    strongNote.textContent = `${verdict.label === "No strong signs" ? "Good sign, not proof. " : ""}`;
+    verdictNote.append(strongNote, document.createTextNode(verdict.note));
+    verdictBlock.append(verdictNote);
 
     if (data.assessment.confidence_basis) {
       const basis = document.createElement("p");
       basis.className = "conf-basis";
       basis.textContent = data.assessment.confidence_basis;
-      card.append(basis);
+      verdictBlock.append(basis);
     }
+    card.append(verdictBlock);
 
     const stepsSection = document.createElement("div");
     stepsSection.className = "result-section";
     const stepsTitle = document.createElement("h4");
-    stepsTitle.textContent = "What to do next";
+    stepsTitle.textContent = "Do this next";
     const stepsList = document.createElement("ol");
     stepsList.className = "steps-list";
     (data.next_steps || []).forEach((step, index) => {
@@ -284,14 +363,14 @@
     evidenceSection.className = "result-section";
     const evidenceTitle = document.createElement("h4");
     const signals = data.signals || [];
-    evidenceTitle.textContent = `Why this was flagged (${signals.length} signal${signals.length === 1 ? "" : "s"})`;
+    evidenceTitle.textContent = `What we found (${signals.length} signal${signals.length === 1 ? "" : "s"})`;
     evidenceSection.append(evidenceTitle);
     const signalsList = document.createElement("div");
     signalsList.className = "signals-list";
     if (signals.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent = "No explicit warning signs were found in the text or link structure. A clean result is not proof that the message is safe.";
+      empty.textContent = "No clear warning signs turned up in the text or link shape. That is good news, not proof. A clean result is not a guarantee.";
       signalsList.append(empty);
     } else {
       signals.forEach((signal) => signalsList.append(createSignalCard(signal)));
@@ -303,7 +382,7 @@
       const urlSection = document.createElement("div");
       urlSection.className = "result-section";
       const urlTitle = document.createElement("h4");
-      urlTitle.textContent = "Link structure check";
+      urlTitle.textContent = "Link shape check";
       const urlList = document.createElement("div");
       urlList.className = "url-list";
       data.urls.forEach((u) => {
@@ -367,14 +446,14 @@
     const feedbackGroup = document.createElement("div");
     feedbackGroup.className = "feedback-group";
     const feedbackLabel = document.createElement("span");
-    feedbackLabel.textContent = "Was this helpful?";
+    feedbackLabel.textContent = "Did this help?";
     feedbackGroup.append(feedbackLabel);
     ["up", "down"].forEach((value) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "feedback-btn";
       btn.dataset.feedback = value;
-      btn.textContent = value === "up" ? "Yes" : "No";
+      btn.textContent = value === "up" ? "Yes, thanks" : "Not really";
       btn.addEventListener("click", () => saveFeedback(value));
       feedbackGroup.append(btn);
     });
@@ -390,9 +469,9 @@
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(buildPlainText(data));
-        showToast("Result copied.");
+        showToast("Copied. Keep it somewhere safe if you need to report this.");
       } catch {
-        showToast("Clipboard is not available in this browser.");
+        showToast("Clipboard is not available in this browser. Select the text and copy it.");
       }
     });
     actions.append(feedbackGroup, copyBtn);
@@ -439,7 +518,7 @@
     const note = document.querySelector("#feedback-note");
     if (note) {
       note.textContent = record && record.feedback
-        ? `Thanks. Feedback saved on this device only (${record.feedback === "up" ? "helpful" : "not helpful"}).`
+        ? `Thanks. That stays on this device only (${record.feedback === "up" ? "helpful" : "not helpful"}).`
         : "Saved on this device only.";
     }
   }
@@ -449,7 +528,7 @@
     const next = records.map((item) => (item.id === currentRecordId ? { ...item, feedback: value } : item));
     writeHistory(next);
     syncFeedbackButtons();
-    showToast("Feedback saved on this device only.");
+    showToast("Thanks. Feedback stays on this device only.");
   }
 
   // Screenshot flow: OCR runs in the browser, the image is never sent to SIFT.
@@ -461,8 +540,8 @@
       const script = document.createElement("script");
       script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
       script.async = true;
-      script.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error("OCR library did not load.")));
-      script.onerror = () => reject(new Error("OCR library could not load. Check your connection or type the text."));
+      script.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error("The text reader did not load. Check your connection, or type the message instead.")));
+      script.onerror = () => reject(new Error("The text reader could not load. Check your connection, or type the message instead."));
       document.head.append(script);
     });
     return tesseractLoading;
@@ -471,37 +550,37 @@
   async function handleScreenshot(file) {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      if (ocrStatus) ocrStatus.textContent = "Choose an image file (PNG or JPG).";
+      if (ocrStatus) ocrStatus.textContent = "That file is not an image. Pick a PNG or JPG screenshot.";
       return;
     }
     if (file.size > 8 * 1024 * 1024) {
-      if (ocrStatus) ocrStatus.textContent = "Image is over 8 MB. Choose a smaller screenshot.";
+      if (ocrStatus) ocrStatus.textContent = "That image is over 8 MB. Pick a smaller screenshot.";
       return;
     }
     if (screenshotPreview && previewWrap) {
       screenshotPreview.src = URL.createObjectURL(file);
       previewWrap.classList.add("show");
     }
-    if (ocrStatus) ocrStatus.textContent = "Loading the in-browser text reader…";
+    if (ocrStatus) ocrStatus.textContent = "Loading the text reader. It runs in your browser…";
     try {
       const Tesseract = await loadTesseract();
-      if (ocrStatus) ocrStatus.textContent = "Reading text from the screenshot in your browser…";
+      if (ocrStatus) ocrStatus.textContent = "Reading the text from your screenshot. The image stays on your device…";
       const result = await Tesseract.recognize(file, "eng");
       const text = (result?.data?.text || "").replace(/[ \t]+\n/g, "\n").trim();
       if (!text) {
-        if (ocrStatus) ocrStatus.textContent = "No text was found in this image. Try a clearer crop or type the text.";
+        if (ocrStatus) ocrStatus.textContent = "We could not find text in that image. Try a tighter crop, or type the message instead.";
         return;
       }
       ocrText = text;
-      if (ocrStatus) ocrStatus.textContent = "Text extracted in your browser. Review it below.";
+      if (ocrStatus) ocrStatus.textContent = "Text pulled out in your browser. Check it below, then sift it.";
       setMode("message");
       if (messageInput) {
         messageInput.value = text;
         updateCharCount();
       }
-      showToast("Text pulled from the screenshot. Check it, then analyze.");
+      showToast("Text pulled from your screenshot. Give it a quick read, then sift it.");
     } catch (error) {
-      if (ocrStatus) ocrStatus.textContent = error?.message || "Could not read the image. Type or paste the text instead.";
+      if (ocrStatus) ocrStatus.textContent = error?.message || "We could not read that image. Try a clearer one, or type the text instead.";
     }
   }
   if (screenshotInput) {
@@ -515,28 +594,28 @@
     if (activeMode === "link") {
       const url = (linkInput?.value || "").trim();
       if (!url) {
-        showError("Enter a link to check, for example https://bit.ly/offer.");
+        showError("Add a link first, for example https://bit.ly/offer.");
         linkInput?.focus();
         return;
       }
       if (url.length > 2048) {
-        showError("That link is over 2,048 characters. Use a shorter link.");
+        showError("That link is over 2,048 characters. Try a shorter one.");
         return;
       }
       payload = { message: "", url, include_url_inspection: true, incident_status: incidentStatus?.value || "received_only" };
       previewText = url;
     } else if (activeMode === "screenshot") {
-      showError("Choose a screenshot first. SIFT reads the text in your browser, then checks it.");
+      showError("Pick a screenshot first. We'll read the text in your browser, then check it.");
       return;
     } else {
       const text = (messageInput?.value || "").trim();
       if (!text) {
-        showError("Paste a message or load a sample first.");
+        showError("Paste a message first — we need something to sift.");
         messageInput?.focus();
         return;
       }
       if (text.length > 10000) {
-        showError("Your message is over the 10,000 character limit. Paste a shorter part.");
+        showError("That message is over the 10,000 character limit. Paste the part that matters most.");
         return;
       }
       payload = { message: text, url: null, include_url_inspection: true, incident_status: incidentStatus?.value || "received_only" };
@@ -544,9 +623,10 @@
     }
 
     if (analyzeBtn) analyzeBtn.disabled = true;
-    if (analyzeBtnText) analyzeBtnText.textContent = "Checking…";
+    if (analyzeBtnText) analyzeBtnText.textContent = "Sifting…";
     if (loading) loading.hidden = false;
     if (results) results.hidden = true;
+    startChecks();
 
     try {
       const response = await fetch("/api/analyze", {
@@ -558,24 +638,26 @@
         if (response.status === 422) {
           const err = await response.json().catch(() => null);
           const detail = err?.detail?.[0]?.msg || "Please check your input.";
-          showError(`Could not check this: ${detail}`);
+          showError(`We could not read that input. Check it and try again: ${detail}`);
         } else if (response.status === 429) {
-          showError("Too many checks in a short time. Wait a minute and try again.");
+          showError("That is a lot of checks in one minute. Take a short break, then try again.");
         } else {
-          showError(`The check could not finish (server ${response.status}). Try again.`);
+          showError(`The check hit a snag (server ${response.status}). Give it another go.`);
         }
         return;
       }
       const data = await response.json();
       data._preview = previewText;
       data._mode = activeMode;
+      finishChecks();
       renderResult(data, { save: true });
       results.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch {
-      showError("Cannot reach the SIFT service. Check your connection and try again.");
+      showError("We could not reach SIFT. Check your connection and try again.");
     } finally {
+      finishChecks();
       if (analyzeBtn) analyzeBtn.disabled = false;
-      if (analyzeBtnText) analyzeBtnText.textContent = "Check this message";
+      if (analyzeBtnText) analyzeBtnText.textContent = MESSAGE_BTN[activeMode] || "Sift this message";
       if (loading) loading.hidden = true;
     }
   }

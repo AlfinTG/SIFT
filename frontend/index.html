@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SIFT — Check a message before you pay</title>
+  <title>SIFT — Sift the scam before you pay</title>
   <meta name="description" content="SIFT checks suspicious SMS, WhatsApp messages and links for Indian financial scams. Get plain-language evidence, next steps and safe reporting guidance in seconds. No message storage.">
-  <meta name="theme-color" content="#0b3b2e">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230b3b2e'/%3E%3Cpath d='M9 11h14l-5 5H9zm3 7h9l-5 5h-9z' fill='%23d8f36a'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#050b09">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050b09'/%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='none' stroke='%231f6046'/%3E%3Cpath d='M9 11h14l-5 5H9zm3 7h9l-5 5h-9z' fill='%237df2a6'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&family=JetBrains+Mono:wght@400;500;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <script src="/common.js" defer></script>
   <script src="/app.js" defer></script>
@@ -20,9 +20,9 @@
     <div class="container header-inner">
       <a class="brand" href="/" aria-label="SIFT home">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#d8f36a"/><path d="M8 14h10l-6 6H6z" fill="#d8f36a" opacity=".78"/></svg>
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#7df2a6"/><path d="M8 14h10l-6 6H6z" fill="#7df2a6" opacity=".62"/></svg>
         </span>
-        <span><span class="brand-name">SIFT</span><span class="brand-tag">Scam check for UPI-era India</span></span>
+        <span><span class="brand-name">SIFT</span><span class="brand-tag">Sift the scam before you pay</span></span>
       </a>
       <nav class="nav-desktop" aria-label="Main navigation">
         <a href="/#check" class="active">Check</a>
@@ -33,7 +33,7 @@
         <a href="/contact">Contact</a>
       </nav>
       <div class="header-actions">
-        <a class="btn btn-primary btn-sm" href="/#check">Check a message</a>
+        <a class="btn btn-primary btn-sm" href="/#check">Sift a message</a>
         <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="mobileNav" aria-label="Open menu">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         </button>
@@ -46,7 +46,7 @@
       <a href="/privacy">Trust &amp; privacy</a>
       <a href="/faq">FAQ</a>
       <a href="/contact">Contact</a>
-      <a class="btn btn-primary" href="/#check">Check a message</a>
+      <a class="btn btn-primary" href="/#check">Sift a message</a>
     </nav>
   </header>
 
@@ -54,35 +54,40 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="fade-up">
-          <span class="eyebrow"><span class="dot"></span> Built for UPI-era India</span>
+          <span class="eyebrow"><span class="dot"></span> Scam check for UPI-era India</span>
           <h1>Sift the scam <em>before you pay.</em></h1>
-          <p class="lede">Paste a suspicious SMS, WhatsApp message or link. SIFT shows the warning signs in plain language, tells you what to do next, and never stores your message.</p>
+          <p class="lede">Got a message that feels off? Paste it here. We'll point out the warning signs in plain words, tell you what to do next, and show you exactly why. Your message is not stored.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#check">Check a message now</a>
+            <a class="btn btn-primary" href="#check">Sift a message now</a>
             <a class="btn btn-secondary" href="/how-it-works">See how it works</a>
           </div>
           <div class="trust-row">
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg> No message storage</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Evidence trail, not guesses</span>
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg> Works on phone and laptop</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg> Messages not stored</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l4 4L19 6"/></svg> Real evidence, not guesses</span>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg> Built for a phone first</span>
           </div>
         </div>
         <div class="hero-side fade-up delay-1" aria-hidden="true">
           <div class="preview-card">
+            <div class="preview-bar">
+              <span class="lights"><i></i><i></i><i></i></span>
+              <span>incoming_sms.log</span>
+              <span>sift://readout</span>
+            </div>
             <div class="preview-chat">
               <small>Sample WhatsApp message</small>
               “Your refund is pending. Scan the QR code and enter your UPI PIN immediately to receive the amount.”
             </div>
             <div class="preview-result">
-              <div class="preview-line"><span class="tick">!</span><span><b>Critical signal:</b> asks for your UPI PIN in a refund message.</span></div>
-              <div class="preview-line"><span class="tick">!</span><span><b>Critical signal:</b> pairs a refund claim with scanning a QR code.</span></div>
+              <div class="preview-line"><span class="tick">!</span><span><b>Asks for your UPI PIN</b> in a refund message. No real refund needs a PIN.</span></div>
+              <div class="preview-line"><span class="tick">!</span><span><b>Pushes a QR scan</b> together with a refund claim. That is how money leaves, not arrives.</span></div>
               <div class="preview-foot">
                 <span class="preview-badge">Very high risk</span>
-                <span class="preview-note">Analysis complete · not stored</span>
+                <span class="preview-note">Checked · message not stored</span>
               </div>
             </div>
           </div>
-          <div class="float-chip"><b>2</b> explicit rule signals</div>
+          <div class="float-chip"><b>2</b> rule signals · 1 model nudge</div>
         </div>
       </div>
     </section>
@@ -92,13 +97,13 @@
         <div class="section-head">
           <div>
             <span class="kicker">Check it now</span>
-            <h2 id="check-heading">One message. Clear evidence. A safe next step.</h2>
-            <p>Messages and links are sent to the SIFT service for this check and are not saved. Links are read by structure only and never opened.</p>
+            <h2 id="check-heading">Paste it. We'll walk you through it.</h2>
+            <p>Your message goes to the SIFT service for this check and is not saved. Links are read by their structure only — we never open them.</p>
           </div>
         </div>
         <div class="panel check-shell">
           <div class="check-top">
-            <span class="check-title"><span class="dot"></span> Inspect message or link</span>
+            <span class="check-title"><span class="dot"></span> Inspect // message or link</span>
             <div class="tabs" role="tablist" aria-label="What do you want to check?">
               <button class="tab" type="button" role="tab" data-mode="message" aria-selected="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 01-8 8H5l-2 2V12a8 8 0 018-8h2a8 8 0 018 8z"/></svg> Message
@@ -120,16 +125,16 @@
               <span>Ctrl / ⌘ + Enter to check</span>
             </div>
             <div class="samples" aria-label="Sample messages">
-              <button class="sample-chip" type="button" data-sample="internship">Fake internship fee</button>
+              <button class="sample-chip" type="button" data-sample="internship">fake internship fee</button>
               <button class="sample-chip" type="button" data-sample="upipin">UPI refund PIN</button>
               <button class="sample-chip" type="button" data-sample="kyc">KYC OTP phishing</button>
-              <button class="sample-chip" type="button" data-sample="benign">Genuine OTP warning</button>
-              <button class="sample-chip" type="button" data-sample="link">Suspicious short link</button>
+              <button class="sample-chip" type="button" data-sample="benign">genuine OTP warning</button>
+              <button class="sample-chip" type="button" data-sample="link">suspicious short link</button>
             </div>
           </div>
 
           <div id="panel-link" role="tabpanel" hidden>
-            <label class="field-label" for="link-input">Paste a link to inspect its structure</label>
+            <label class="field-label" for="link-input">Paste a link. We'll look at its shape, not its page.</label>
             <input id="link-input" type="url" maxlength="2048" placeholder="https://example.com/offer" inputmode="url" autocomplete="off">
             <div class="field-meta"><span>Checks host, shorteners, IP hosts, punycode and encoded parts.</span><span>SIFT never opens the link.</span></div>
           </div>
@@ -137,7 +142,7 @@
           <div id="panel-screenshot" role="tabpanel" hidden>
             <div class="ocr-area">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-7 7"/></svg>
-              <p><strong>Check a screenshot without uploading the image.</strong></p>
+              <p><strong>Check a screenshot. The image stays with you.</strong></p>
               <small>Text is read inside your browser with Tesseract OCR. The image is not sent to SIFT.</small>
               <input id="screenshot-input" type="file" accept="image/*" capture="environment">
               <label class="btn btn-secondary" for="screenshot-input">Choose or take a screenshot</label>
@@ -147,9 +152,9 @@
           </div>
 
           <details class="incident-box">
-            <summary>Has anything already happened? (Optional, for tailored next steps)</summary>
+            <summary>Did something already happen? (Optional — we'll tailor the next steps)</summary>
             <div class="inner">
-              <label class="field-label" for="incident-status">Choose your situation</label>
+              <label class="field-label" for="incident-status">Pick what fits best</label>
               <select id="incident-status">
                 <option value="received_only">I only received the message (no action taken)</option>
                 <option value="clicked_link">I clicked a link in the message</option>
@@ -163,25 +168,34 @@
           <div class="actions-row">
             <span class="small-note">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg>
-              SIFT shows warning signs, not proof. Always verify through an official app or number you find yourself.
+              SIFT shows warning signs, not proof. Before you pay, check the sender through an official app or a number you find yourself.
             </span>
             <button class="btn btn-primary analyze-btn" id="analyze-btn" type="button">
-              <span id="analyze-btn-text">Check this message</span>
+              <span id="analyze-btn-text">Sift this message</span>
               <span class="arrow" aria-hidden="true">→</span>
             </button>
           </div>
 
           <div id="form-error" class="alert" role="alert" hidden>
-            <span id="form-error-text">Please paste a message first.</span>
+            <span id="form-error-text">Paste a message first — we need something to sift.</span>
             <button type="button" id="form-error-close" aria-label="Dismiss error">×</button>
           </div>
           <div id="loading" class="loading" role="status" aria-live="polite" hidden>
-            <span class="spinner" aria-hidden="true"></span>
-            <span>Checking rules, link structure and the local text model…</span>
+            <div class="loading-top">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Sifting… checks run on this message</span>
+            </div>
+            <div class="scan-track" aria-hidden="true"></div>
+            <ul class="checks-run" id="checks-run" aria-label="Checks run">
+              <li data-check="rules">scam rules</li>
+              <li data-check="link">link shape</li>
+              <li data-check="model">text model</li>
+              <li data-check="readout">readout</li>
+            </ul>
           </div>
 
           <section id="results" class="results" aria-live="polite" hidden>
-            <div class="result-header"><h3>Your result</h3></div>
+            <div class="result-header"><h3>Readout // your result</h3></div>
             <div id="result-content"></div>
           </section>
         </div>
@@ -195,22 +209,23 @@
             <div>
               <span class="kicker">Private by default</span>
               <h2 id="history-heading" style="font-size: 1.55rem;">Your recent checks</h2>
-              <p style="font-size: 12.5px;">History is saved only in this browser with localStorage. It is never sent to our server.</p>
+              <p style="font-size: 12.5px;">They live in this browser only. Not on our server. Clear them whenever you like.</p>
             </div>
             <button class="btn btn-ghost btn-sm" id="clear-history-btn" type="button">Clear history</button>
           </div>
           <div class="field-meta" style="margin-bottom: 10px;"><span id="history-count">0 saved on this device</span></div>
           <div id="history-list" class="history-list"></div>
-          <div id="history-empty" class="empty-state">No saved checks yet. Run a check above and it will appear here on this device only.</div>
+          <div id="history-empty" class="empty-state">Nothing here yet. Sift a message above and it will wait for you here — on this device only.</div>
+          <div style="margin-top: 13px;"><span class="stamp-note">Checked on your device. History never reaches us.</span></div>
         </div>
         <div style="display: flex; flex-direction: column; gap: 14px;">
           <div class="panel side-card report-card">
-            <span class="eyebrow" style="background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.18); color: #d8f36a; margin-bottom: 10px;"><span class="dot" style="background: #d8f36a;"></span> If money already left</span>
-            <h3>Report fast. Every minute matters.</h3>
+            <span class="eyebrow" style="margin-bottom: 10px;"><span class="dot"></span> If money already left</span>
+            <h3>Do not wait. Call your bank now.</h3>
             <ul>
-              <li>Call your bank or payment app from the number on the back of your card or inside the official app.</li>
-              <li>Report the fraud on the national cybercrime portal <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or call <a href="tel:1930">1930</a>.</li>
-              <li>Keep the message, transaction ID, time, amount and recipient details. Do not pay “recovery agents”.</li>
+              <li>Call your bank or payment app using the number on your card or inside the official app. Do this first.</li>
+              <li>Report it at <a href="https://cybercrime.gov.in" target="_blank" rel="noopener noreferrer">cybercrime.gov.in</a> or call <a href="tel:1930">1930</a>.</li>
+              <li>Keep the message, transaction ID, time, amount and receiver details. Never pay a “recovery agent”.</li>
             </ul>
           </div>
           <div class="accuracy-note">
@@ -218,7 +233,7 @@
           </div>
           <div class="panel side-card">
             <h3>What SIFT cannot verify</h3>
-            <p>We do not confirm whether a sender, website, job offer or payment request is real. SIFT reads text and link structure only. A clean result is not a safety guarantee.</p>
+            <p>We cannot confirm if a sender, website, job offer or payment request is real. SIFT reads text and link structure only. A clean result is not a safety guarantee.</p>
           </div>
         </div>
       </div>
@@ -229,27 +244,27 @@
         <div class="section-head">
           <div>
             <span class="kicker">Who it is for</span>
-            <h2 id="who-heading">Built for the people who face scams every day.</h2>
+            <h2 id="who-heading">Made for the people who face these messages every day.</h2>
           </div>
         </div>
         <div class="grid-3">
           <article class="feature-card">
             <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 12a4 4 0 100-8 4 4 0 000 8z"/><path d="M4 21a8 8 0 0116 0"/></svg></div>
-            <h3>For everyday users</h3>
-            <p>Check a message from WhatsApp, SMS or a job portal before you pay, scan, click or share a code.</p>
+            <h3>For you and your family</h3>
+            <p>Check a message from SMS, WhatsApp or a job portal before you pay, scan, click or share a code.</p>
             <ul><li>UPI refund and QR scams</li><li>Fake internships and registration fees</li><li>KYC, OTP and account-block threats</li><li>Shortened and look-alike links</li></ul>
           </article>
           <article class="feature-card">
             <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V8l7-4v17M10 21V4l8 4v13M18 21v-7h3v7"/></svg></div>
-            <h3>For small businesses</h3>
-            <p>Train staff and check suspicious payment requests, vendor changes and invoice links from one simple page.</p>
-            <ul><li>Shared team awareness</li><li>Copyable evidence trail for reporting</li><li>No installation or account needed</li></ul>
+            <h3>For small teams</h3>
+            <p>Check a vendor message or payment request together, and keep the evidence in one place if something goes wrong.</p>
+            <ul><li>Easy to share with staff</li><li>Copyable evidence trail for reporting</li><li>No install, no account</li></ul>
           </article>
           <article class="feature-card">
             <div class="icon-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-            <h3>For banks &amp; fintech support desks</h3>
-            <p>Add an evidence-first first line of triage to fraud support with one JSON API, API keys and a batch endpoint.</p>
-            <ul><li>Batch up to 25 tickets per call</li><li>Structured risk level and Evidence Trail</li><li>No message content stored</li></ul>
+            <h3>For bank &amp; fintech support desks</h3>
+            <p>Give agents a clear first read on forwarded scam messages with one JSON API, demo keys and a batch endpoint.</p>
+            <ul><li>Batch up to 25 tickets per call</li><li>Structured risk level and evidence trail</li><li>Message text is not stored</li></ul>
           </article>
         </div>
       </div>
@@ -259,12 +274,12 @@
       <div class="container">
         <div class="team-banner">
           <div>
-            <span class="eyebrow"><span class="dot" style="background: #d8f36a;"></span> SIFT API v1</span>
-            <h2 id="teams-heading">Give your support desk a second pair of eyes.</h2>
-            <p>Issue a demo API key and send a batch of suspicious messages. You get the same evidence trail, confidence label and safe next steps your customers see.</p>
+            <span class="eyebrow"><span class="dot"></span> SIFT API v1</span>
+            <h2 id="teams-heading">A second pair of eyes for your support desk.</h2>
+            <p>Create a demo key and send a batch of suspicious messages. Your agents get the same evidence, confidence label and safe next steps your customers see.</p>
             <div class="hero-actions">
-              <a class="btn btn-lime" href="/for-banks">Try the API demo</a>
-              <a class="btn btn-secondary" style="background: transparent; color: #fff; border-color: rgba(255,255,255,.3);" href="/for-banks#docs">Read API docs</a>
+              <a class="btn btn-primary" href="/for-banks">Try the API demo</a>
+              <a class="btn btn-secondary" href="/for-banks#docs">Read the API docs</a>
             </div>
           </div>
           <pre class="code-block" aria-label="API example"><span class="tok">POST</span> /api/v1/batch
@@ -288,10 +303,10 @@ X-API-Key: sift_live_…
       <div class="footer-grid">
         <div class="footer-brand">
           <a class="brand" href="/" aria-label="SIFT home">
-            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#d8f36a"/><path d="M8 14h10l-6 6H6z" fill="#d8f36a" opacity=".78"/></svg></span>
-            <span><span class="brand-name">SIFT</span><span class="brand-tag">Scam check for UPI-era India</span></span>
+            <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16l-6 6H4z" fill="#7df2a6"/><path d="M8 14h10l-6 6H6z" fill="#7df2a6" opacity=".62"/></svg></span>
+            <span><span class="brand-name">SIFT</span><span class="brand-tag">Sift the scam before you pay</span></span>
           </a>
-          <p>Evidence-first scam message and link checks for people, small businesses and bank support teams. Honest about what it can and cannot verify.</p>
+          <p>A small, independent scam checker for UPI-era India. Plain answers, real evidence, and a clear line on what we cannot verify.</p>
         </div>
         <nav class="footer-links" aria-label="Footer navigation">
           <a href="/#check">Check a message</a>
@@ -305,7 +320,7 @@ X-API-Key: sift_live_…
       </div>
       <div class="footer-bottom">
         <span>© <span id="year">2026</span> SIFT · Built by Alfin Tom George · v1.0.0</span>
-        <span>Evidence-first, not a guarantee · Messages not stored</span>
+        <span>Evidence, not a guarantee · Messages not stored</span>
       </div>
     </div>
   </footer>
