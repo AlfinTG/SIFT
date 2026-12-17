@@ -1,0 +1,41 @@
+name: Import SIFT launch release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-sift-launch.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import-launch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download launch release tarball
+        run: |
+          set -euo pipefail
+          landing="https://tmpfiles.org/wBAPGzaKAKBO/sift_launch.tar.gz"
+          html=$(curl -fsSL -A "Mozilla/5.0" "$landing")
+          url=$(printf '%s' "$html" | grep -oE 'https://tmpfiles\.org/dl/[^"]+/wBAPGzaKAKBO/sift_launch\.tar\.gz' | head -1)
+          echo "Download URL: $url"
+          test -n "$url"
+          curl -fsSL -A "Mozilla/5.0" -e "$landing" "$url" -o /tmp/sift-launch.tar.gz
+          echo "01154c6bb7e48eb5679e03ed1de378a099f575420c4737e14b376e8682369174  /tmp/sift-launch.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/sift-launch.tar.gz -C .
+      - name: Commit launch release and remove import workflow
+        run: |
+          set -euo pipefail
+          git config user.name "AlfinTG"
+          git config user.email "alfintomgeorge10747@gmail.com"
+          git rm .github/workflows/import-sift-launch.yml
+          git add -A
+          git status --short
+          git commit -m "Launch SIFT accounts, Postgres, usage limits, admin, launch pages and ops docs"
+          git push origin HEAD:main
