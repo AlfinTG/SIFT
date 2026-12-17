@@ -29,11 +29,12 @@ jobs:
           curl -fsSL -A "Mozilla/5.0" -e "$landing" "$url" -o /tmp/sift-v1.tar.gz
           echo "ee4d99ed0fa83c052676cfa63dfcacb06515c4155c8f612d20d94fb185bcad58  /tmp/sift-v1.tar.gz" | sha256sum -c -
           tar -xzf /tmp/sift-v1.tar.gz -C .
-      - name: Commit exact files and remove import workflow
+      - name: Commit files and remove import workflow
         run: |
           set -euo pipefail
           git config user.name "AlfinTG"
           git config user.email "alfintomgeorge10747@gmail.com"
+          rm -f .github/workflows/ci.yml
           git rm .github/workflows/import-sift-v1.yml
           git add -A
           git status --short
